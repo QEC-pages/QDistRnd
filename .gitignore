@@ -1,25 +1,34 @@
 # instruct git to ignore these files:
+
+# Editor, OS, and tool artifacts
 *~
+\#*#
+.#*
 *.el
+*.swp
 *.DS_Store
-gh-pages
-doc/*.html
-doc/chap*.txt
-doc/manual.*
-doc/mathjax
-makedoc.log
-doc/*.tex
-doc/*.xml
-doc/*.css
-doc/*.js
+.vscode/
+.idea/
+__pycache__/
+*.pyc
 auto/*
-tmp/*
-tmp
+
+# Local working directories and temporary outputs
+gh-pages
+tmp/
+scratch/
+cov/
+*.cov
+makedoc.log
+/matrices/n5_q3_complex.mtx
+
+# Generated GAPDoc / AutoDoc / LaTeX documentation files
 /doc/*.aux
 /doc/*.bbl
 /doc/*.blg
 /doc/*.brf
 /doc/*.css
+/doc/*.dvi
 /doc/*.html
 /doc/*.idx
 /doc/*.ilg
@@ -31,11 +40,9 @@ tmp
 /doc/*.pnr
 /doc/*.tex
 /doc/*.toc
+/doc/*.tst
 /doc/*.txt
+/doc/*.xml
 /doc/*.xml.bib
-/doc/_*.xml
-/doc/QDistRnd.xml
-/doc/title.xml
-/doc/manual.lab
-/doc/manual.six
-/matrices/n5_q3_complex.mtx
+/doc/manual.*
+/doc/mathjax
