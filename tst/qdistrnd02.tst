@@ -29,11 +29,11 @@ gap> H:=One(F)*[[1,0, -1,0,  0,0,  0,0 ], # original Hx in odd positions
 gap> DistRandStab(H,100,0,2 : field:=F);
 2
 
-# doc/_Chapter_AllFunctions.xml:486-489
+# doc/_Chapter_AllFunctions.xml:490-493
 gap> QDR_AverageCalc([2,3,4,5]);
 3.5
 
-# doc/_Chapter_AllFunctions.xml:492-503
+# doc/_Chapter_AllFunctions.xml:496-507
 gap> F:=GF(3);; 
 gap> x:=Indeterminate(F,"x");; poly:=One(F)*(1-x);;
 gap> n:=5;;
@@ -45,7 +45,7 @@ gap> Display(mat);
  . . . . . . 1 2 . .
  . . . . . . . . 1 2
 
-# doc/_Chapter_AllFunctions.xml:507-518
+# doc/_Chapter_AllFunctions.xml:511-522
 gap> QDR_ParseFieldStr("Z(5)");
 Z(5)
 gap> QDR_ParseFieldStr("Z(17)");
@@ -57,7 +57,7 @@ GF(5^2)
 gap> QDR_ParseFieldStr("GF(125^2)");
 GF(5^6)
 
-# doc/_Chapter_AllFunctions.xml:521-524
+# doc/_Chapter_AllFunctions.xml:525-528
 gap> QDR_ParsePolyStr(GF(25),"x^2+1");
 x^2+Z(5)^0
 

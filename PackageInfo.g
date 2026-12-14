@@ -16,8 +16,8 @@ SetPackageInfo(
         rec( 
              PackageName := "QDistRnd",             
              Subtitle := "Calculate the distance of a q-ary quantum stabilizer code",
-             Version := "0.9.5",
-             Date := "20/11/2024",  
+             Version := "0.9.6",
+             Date := "14/12/2026",  
              License := "GPL-2.0-or-later",
              PackageWWWHome := "https://QEC-pages.github.io/QDistRnd", 
              SourceRepository :=
@@ -124,7 +124,7 @@ SetPackageInfo(
                              TitlePage := rec(
                                                Copyright := """
       <Index>License</Index>                                    
-      &copyright; 2021--2024 by L. P. Pryadko, V. K. Kozin, and V. A. Shabashov<P/>    
+      &copyright; 2021--2026 by L. P. Pryadko, V. K. Kozin, and V. A. Shabashov<P/>    
       &QDistRnd; package is free software;  
       you can redistribute it and/or modify it under the terms of the
       <URL Text="GNU General Public License">https://www.fsf.org/licenses/gpl.html</URL>
