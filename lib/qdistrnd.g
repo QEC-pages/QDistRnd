@@ -176,14 +176,16 @@ BindGlobal("QDR_ParsePolyStr",
 #! @Description Create a header string describing the field `F`
 #! for use in the function `WriteMTXE`.
 #! If `F` is a prime Galois field, just specify it: 
-#! @BeginCode
+#! @BeginCode FieldHeaderPrime
 #! % Field: GF(p)
 #! @EndCode
+#! @InsertCode FieldHeaderPrime
 #! For an extension field $\mathop{\rm GF}(p^m)$ with $p$ prime and $m>1$, also give 
 #! the primitive polynomial **which should not contain any spaces**.  For example,  
-#! @BeginCode
+#! @BeginCode FieldHeaderExt
 #! % Field: GF(7^4) PrimitiveP(x): x^4-2*x^2-3*x+3
 #! @EndCode
+#! @InsertCode FieldHeaderExt
 #! See Chapter <Ref Chap="Chapter_FileFormat"/> for details.
 #! @Returns the created header string 
 #! @Arguments F
