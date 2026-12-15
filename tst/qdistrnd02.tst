@@ -10,18 +10,18 @@
 #
 gap> START_TEST("qdistrnd02.tst");
 
-# doc/_Chapter_AllFunctions.xml:125-131
+# doc/_Chapter_AllFunctions.xml:159-165
 gap> F:=GF(5);;
 gap> Hx:=One(F)*[[1,-1,0,0 ],[0,0,1,-1]];;
 gap> Hz:=One(F)*[[1, 1,1,1]];;
 gap> DistRandCSS(Hz,Hx,100,0,2 : field:=F);
 2
 
-# doc/_Chapter_AllFunctions.xml:138-141
+# doc/_Chapter_AllFunctions.xml:172-175
 gap> DistRandCSS(Hz,Hx,100,2,2 : field:=F);
 -2
 
-# doc/_Chapter_AllFunctions.xml:148-155
+# doc/_Chapter_AllFunctions.xml:182-189
 gap> F:=GF(5);;
 gap> H:=One(F)*[[1,0, -1,0,  0,0,  0,0 ], # original Hx in odd positions
 >            [0,0,  0,0,  1,0, -1,0 ],
@@ -29,11 +29,11 @@ gap> H:=One(F)*[[1,0, -1,0,  0,0,  0,0 ], # original Hx in odd positions
 gap> DistRandStab(H,100,0,2 : field:=F);
 2
 
-# doc/_Chapter_AllFunctions.xml:490-493
+# doc/_Chapter_AllFunctions.xml:574-577
 gap> QDR_AverageCalc([2,3,4,5]);
 3.5
 
-# doc/_Chapter_AllFunctions.xml:496-507
+# doc/_Chapter_AllFunctions.xml:580-591
 gap> F:=GF(3);; 
 gap> x:=Indeterminate(F,"x");; poly:=One(F)*(1-x);;
 gap> n:=5;;
@@ -45,11 +45,11 @@ gap> Display(mat);
  . . . . . . 1 2 . .
  . . . . . . . . 1 2
 
-# doc/_Chapter_AllFunctions.xml:511-522
+# doc/_Chapter_AllFunctions.xml:595-606
 gap> QDR_ParseFieldStr("Z(5)");
-Z(5)
+GF(5)
 gap> QDR_ParseFieldStr("Z(17)");
-Z(17)
+GF(17)
 gap> QDR_ParseFieldStr("GF(5^2)");
 GF(5^2)
 gap> QDR_ParseFieldStr("GF(25)");
@@ -57,7 +57,7 @@ GF(5^2)
 gap> QDR_ParseFieldStr("GF(125^2)");
 GF(5^6)
 
-# doc/_Chapter_AllFunctions.xml:525-528
+# doc/_Chapter_AllFunctions.xml:609-612
 gap> QDR_ParsePolyStr(GF(25),"x^2+1");
 x^2+Z(5)^0
 

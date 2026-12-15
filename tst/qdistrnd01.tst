@@ -27,7 +27,7 @@ gap> WriteMTXE(tmp_file_name,3,mat,
 >         "% The 5-qubit code [[5,1,3]]_3",
 >         "% Generated from h(x)=1+x^3-x^5-x^6",
 >         "% Example from the QDistRnd GAP package"   : field:=F);;
-gap> lis:=ReadMTXE(tmp_file_name);;  # Filename(filedir,"n5_q3_complex.mtx")
+gap> lis:=ReadMTXE(tmp_file_name);;
 gap> lis[1]; # the field 
 GF(3)
 gap> lis[2]; # converted to `pair=1`
@@ -38,7 +38,7 @@ gap> Display(lis[3]);
  2 . . . 1 . . 1 . 2
  . 2 2 . . . 1 . . 1
 
-# doc/_Chapter_Examples.xml:113-121
+# doc/_Chapter_Examples.xml:115-123
 gap> filedir:=DirectoriesPackageLibrary("QDistRnd","matrices");;
 gap> lisX:=ReadMTXE(Filename(filedir,"QX80.mtx"),0);;
 gap> GX:=lisX[3];;

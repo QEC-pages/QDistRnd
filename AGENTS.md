@@ -18,11 +18,11 @@
 - **Line length**: Keep existing line-length conventions in modified files
   (typically ~70-80 columns for Markdown and AutoDoc documentation prose, and
   up to ~100-120 columns for GAP source code and YAML workflows).
-- **Documentation integrity**: Keep AutoDoc comments in `lib/qdistrnd.g`,
-  `doc/body.autodoc`, `examples/`, `README.md`, `PackageInfo.g`, and extracted
-  `tst/*.tst` examples up-to-date and consistent. Rebuild documentation with
-  `gap makedoc.g` and verify there are no AutoDoc/GAPDoc warnings or test
-  regressions.
+- **Documentation integrity**: Keep AutoDoc comments in `lib/qdistrnd.gd` and
+  `lib/qdistrnd.gi`, `doc/body.autodoc`, `examples/`, `README.md`,
+  `PackageInfo.g`, and extracted `tst/*.tst` examples up-to-date and consistent.
+  Rebuild documentation with `gap makedoc.g` and verify there are no
+  AutoDoc/GAPDoc warnings or test regressions.
 
 ## Temporary Files
 

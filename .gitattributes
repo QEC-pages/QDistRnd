@@ -5,3 +5,11 @@
 # Isolate binary files in case the auto-detection algorithm fails and
 # marks them as text files (which could brick them).
 *.{png,jpg,jpeg,gif,webp,woff,woff2,pdf} binary
+
+# Exclude repository-only and development files from release archives.
+AGENTS.md export-ignore
+joss export-ignore
+.zenodo.json export-ignore
+.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

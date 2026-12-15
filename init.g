@@ -1,2 +1,2 @@
-# read the actual code.
-ReadPackage( "QDistRnd", "lib/qdistrnd.g");
+# Read package declarations.
+ReadPackage( "QDistRnd", "lib/qdistrnd.gd" );
