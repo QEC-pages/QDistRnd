@@ -279,10 +279,20 @@
   [6XReturns:[106X  [33X[0;10Ythe created header string[133X
   
   [33X[0;0YCreate  a  header  string  describing  the  field  [10XF[110X for use in the function
-  [10XWriteMTXE[110X.  If  [10XF[110X is a prime Galois field, just specify it: For an extension
-  field  [23X\mathop{\rm  GF}(p^m)[123X  with  [23Xp[123X prime and [23Xm>1[123X, also give the primitive
-  polynomial  [13Xwhich  should not contain any spaces[113X. For example, See Chapter [14X5[114X
-  for details.[133X
+  [10XWriteMTXE[110X. If [10XF[110X is a prime Galois field, just specify it:[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4X % Field: GF(p)[104X
+  [4X[32X[104X
+  
+  [33X[0;0YFor  an extension field [23X\mathop{\rm GF}(p^m)[123X with [23Xp[123X prime and [23Xm>1[123X, also give
+  the primitive polynomial [13Xwhich should not contain any spaces[113X. For example,[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4X % Field: GF(7^4) PrimitiveP(x): x^4-2*x^2-3*x+3[104X
+  [4X[32X[104X
+  
+  [33X[0;0YSee Chapter [14X5[114X for details.[133X
   
   [1X4.3-8 QDR_ProcessFieldHeader[101X
   

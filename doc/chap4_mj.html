@@ -368,7 +368,21 @@
 <div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; QDR_FieldHeaderStr</code>( <var class="Arg">F</var> )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
 <p>Returns: the created header string</p>
 
-<p>Create a header string describing the field <code class="code">F</code> for use in the function <code class="code">WriteMTXE</code>. If <code class="code">F</code> is a prime Galois field, just specify it: For an extension field <span class="SimpleMath">\(\mathop{\rm GF}(p^m)\)</span> with <span class="SimpleMath">\(p\)</span> prime and <span class="SimpleMath">\(m&gt;1\)</span>, also give the primitive polynomial <em>which should not contain any spaces</em>. For example, See Chapter <a href="chap5_mj.html#X7D0187B5831B764D"><span class="RefLink">5</span></a> for details.</p>
+<p>Create a header string describing the field <code class="code">F</code> for use in the function <code class="code">WriteMTXE</code>. If <code class="code">F</code> is a prime Galois field, just specify it:</p>
+
+
+<div class="example"><pre>
+ % Field: GF(p)
+</pre></div>
+
+<p>For an extension field <span class="SimpleMath">\(\mathop{\rm GF}(p^m)\)</span> with <span class="SimpleMath">\(p\)</span> prime and <span class="SimpleMath">\(m&gt;1\)</span>, also give the primitive polynomial <em>which should not contain any spaces</em>. For example,</p>
+
+
+<div class="example"><pre>
+ % Field: GF(7^4) PrimitiveP(x): x^4-2*x^2-3*x+3
+</pre></div>
+
+<p>See Chapter <a href="chap5_mj.html#X7D0187B5831B764D"><span class="RefLink">5</span></a> for details.</p>
 
 <p><a id="X8388DFBC816EF47D" name="X8388DFBC816EF47D"></a></p>
 

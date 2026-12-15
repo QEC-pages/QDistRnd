@@ -6,10 +6,10 @@
           [1X Calculate the distance of a q-ary quantum stabilizer code [101X
   
   
-                                     0.9.5
+                                     0.9.6
   
   
-                                20 November 2024
+                                14 December 2026
   
   
                                Leonid P. Pryadko
@@ -42,7 +42,7 @@
   
   -------------------------------------------------------
   [1XCopyright[101X
-  [33X[0;0Y© 2021--2024 by L. P. Pryadko, V. K. Kozin, and V. A. Shabashov[133X
+  [33X[0;0Y© 2021--2026 by L. P. Pryadko, V. K. Kozin, and V. A. Shabashov[133X
   
   [33X[0;0Y[5XQDistRnd[105X  package is free software; you can redistribute it and/or modify it
   under     the     terms     of    the    GNU    General    Public    License
