@@ -14,10 +14,13 @@ CSS and regular stabilizer codes are given.
 
 In addition, a format for storing matrices associated with $q$-ary
 quantum codes is introduced and implemented via provided import/export
-routines.  The format is based on the well established MaTrix market
-eXchange (MTX) Coordinate format developed at NIST, and is designed
-for full backward compatibility with this format.  Thus, the files are
-readable by any software package which supports MTX.
+routines (`ReadMTXE` and `WriteMTXE`).  Exported files use the well
+established MaTrix market eXchange (MTX) Coordinate format developed
+at NIST, designed for full backward compatibility so they are readable
+by any software package that supports MTX.  For import, `ReadMTXE`
+accepts all compatible NIST MatrixMarket variants (`coordinate` and
+`array` formats; `integer`, `pattern`, and `complex` fields; and
+`general`, `symmetric`, `skew-symmetric`, and `hermitian` symmetries).
 
 ## Requirements
 The package `QDistRnd` requires the `GUAVA` package at runtime; `GAPDoc`

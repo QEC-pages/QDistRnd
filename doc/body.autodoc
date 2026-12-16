@@ -54,11 +54,14 @@ codes are given, see Section <Ref Sect="Section_DistanceFunctions"/>
 In addition, a format for storing matrices associated with $q$-ary
 quantum codes is introduced and implemented, see
 Chapter <Ref Chap="Chapter_FileFormat"/> and
-Sec. <Ref Sect="Section_IOFunctions"/>.  The
-format is based on the well established MaTrix market eXchange (MTX)
-Coordinate format developed at NIST, and is designed for full backward
-compatibility with this format.  Thus, the files are readable by any
-software package which supports MTX.
+Sec. <Ref Sect="Section_IOFunctions"/>.  Exported files use the well
+established MaTrix market eXchange (MTX) Coordinate format developed at
+NIST, and are designed for full backward compatibility so that they are
+readable by any software package which supports MTX.  For import,
+`ReadMTXE` accepts all compatible NIST MatrixMarket variants
+(`coordinate` and `array` formats; `integer`, `pattern`, and `complex`
+fields; and `general`, `symmetric`, `skew-symmetric`, and `hermitian`
+symmetries).
 
 The routines in the package are derived from the code originally written
 by one of the authors (LPP).  A related Covering Set algorithm has a
@@ -517,8 +520,8 @@ Here the records should be separated by one or more spaces;
 while `field`, `polynomial`, and `format` **should not contain any spaces.**
 Any additional records in this line will be silently ignored.
 
-The `field` option should specify a valid field, `GF(q)` or
-`GF(p^m)`, where $q>1$ should be a power of the prime $p$. 
+The `field` option should specify a valid field, `Z(p)`, `GF(q)`, or
+`GF(p^m)`, where $p$ is a prime and $q>1$ is a power of a prime $p$.
 
 The `polynomial` should be a valid expanded monic polynomial with
 integer coefficients, with a single independent variable `x`; it
