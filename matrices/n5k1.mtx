@@ -1,6 +1,6 @@
 %%MatrixMarket matrix coordinate complex general
 % works with any prime field
-% 5-qubit code generator matrix / normal storage with intercalated cols
+% 5-qubit code generator matrix / complex storage with paired columns
 % [[5,1,3]]_p
 4 5 16
 1 1 1 0

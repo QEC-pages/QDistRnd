@@ -34,5 +34,5 @@ bug reports, and code reviews.
 
 Never made an open source contribution before? Wondering how
 contributions work in our project? Please follow the guidelines at
-(https://github.com/gap-system/gap/blob/master/CONTRIBUTING.md).
+<https://github.com/gap-system/gap/blob/master/CONTRIBUTING.md>.
 

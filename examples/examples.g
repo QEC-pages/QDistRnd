@@ -26,7 +26,7 @@ WriteMTXE(tmp_file_name,3,mat,
         "% The 5-qubit code [[5,1,3]]_3",
         "% Generated from h(x)=1+x^3-x^5-x^6",
         "% Example from the QDistRnd GAP package"   : field:=F);;
-lis:=ReadMTXE(tmp_file_name);;  # Filename(filedir,"n5_q3_complex.mtx")
+lis:=ReadMTXE(tmp_file_name);;
 lis[1]; # the field 
 #! GF(3)
 lis[2]; # converted to `pair=1`
@@ -45,11 +45,13 @@ Display(lis[3]);
 #! the ordering of columns in the matrix, see  <Ref Chap="Chapter_FileFormat"/>.  
 #! Notice that a `pair=2` or `pair=3` matrix is always converted to `pair=1`, i.e., with $2n$
 #! intercalated columns $(a_1,b_1,a_2,b_2,\ldots)$. 
-#! The remaining portion is the list of comments.  Notice that the 1st
-#! and the last comment lines have been added automatically.
+#! The remaining portion is the list of comments.  Notice that the `% Field:`
+#! header line has been parsed into `lis[1]` and stripped from `lis[4]`, while
+#! the last comment line (`"% Values Z(3) are given"`) was added automatically
+#! by `WriteMTXE()`.
 #! @BeginLog
 #! gap> lis[4];
-#! [ "% Field: GF(3)", "% The 5-qubit code [[5,1,3]]_3",
+#! [ "% The 5-qubit code [[5,1,3]]_3",
 #!   "% Generated from h(x)=1+x^3-x^5-x^6",
 #!   "% Example from the QDistRnd GAP package", "% Values Z(3) are given" ]
 #! @EndLog
@@ -66,7 +68,7 @@ Display(lis[3]);
 #! % Generated from h(x)=1+x^3-x^5-x^6
 #! % Example from the QDistRnd GAP package
 #! % Values Z(3) are given
-#! 4 5 20
+#! 4 5 16
 #! 1 1 1 0
 #! 1 2 0 1
 #! 1 3 0 2
@@ -128,7 +130,7 @@ DistRandCSS(GX,GZ,100,1,2:field:=GF(2));
 
 #! @Chapter AllFunctions
 #! @Section DistanceFunctions
-#! @Subsection Examples
+#! @Subsection Distance function examples
 
 #! Here are a few simple examples illustrating the use of distance
 #! functions.  In all examples, we use functions `DistRandCSS` and
@@ -164,7 +166,7 @@ DistRandStab(H,100,0,2 : field:=F);
 
 #! @Chapter AllFunctions
 #! @Section HelperFunctions
-#! @Subsection Examples
+#! @Subsection Helper function examples
 #! @BeginExample
 QDR_AverageCalc([2,3,4,5]);
 #! 3.5
@@ -186,9 +188,9 @@ Display(mat);
 #! These examples illustrate the allowed format of field definitions in the header of an `MTXE` file:
 #! @BeginExample
 QDR_ParseFieldStr("Z(5)");
-#! Z(5)
+#! GF(5)
 QDR_ParseFieldStr("Z(17)");
-#! Z(17)
+#! GF(17)
 QDR_ParseFieldStr("GF(5^2)");
 #! GF(5^2)
 QDR_ParseFieldStr("GF(25)");

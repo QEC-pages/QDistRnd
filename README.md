@@ -14,16 +14,19 @@ CSS and regular stabilizer codes are given.
 
 In addition, a format for storing matrices associated with $q$-ary
 quantum codes is introduced and implemented via provided import/export
-routines.  The format is based on the well established MaTrix market
-eXchange (MTX) Coordinate format developed at NIST, and is designed
-for full backward compatibility with this format.  Thus, the files are
-readable by any software package which supports MTX.
+routines (`ReadMTXE` and `WriteMTXE`).  Exported files use the well
+established MaTrix market eXchange (MTX) Coordinate format developed
+at NIST, designed for full backward compatibility so they are readable
+by any software package that supports MTX.  For import, `ReadMTXE`
+accepts all compatible NIST MatrixMarket variants (`coordinate` and
+`array` formats; `integer`, `pattern`, and `complex` fields; and
+`general`, `symmetric`, `skew-symmetric`, and `hermitian` symmetries).
 
-## Requirements 
-The package `QDistRnd` requires the `Guava` package to run; `GAPDoc`
-and `AutoDoc` are required to generate the documentation (see the file
-`PackageInfo.g` for versions required).  All of these packages are
-included with `GAP` version 4.11; this or later version of `GAP` is
+## Requirements
+The package `QDistRnd` requires the `GUAVA` package at runtime; `GAPDoc`
+and `AutoDoc` are required only to rebuild the documentation (see
+`PackageInfo.g` for required versions).  All of these packages are
+included with `GAP` version 4.11; this or a later version of `GAP` is
 strongly recommended.
 
 ## Installation
@@ -46,18 +49,16 @@ After that you can load the package as you would do normally.
 
 ## Testing
 
-After installation, basic tests of the package (most of the examples
-listed in the package manual) can by performed by running
+After installation, basic tests of the package (extracted manual
+examples and unit tests) can be performed by running
 
-    gap> TestPackage("qdistrnd");
+    gap> TestPackage("QDistRnd");
 
-at the GAP command prompt.  Note that the package name must be in
-lowercase. 
+at the GAP command prompt.
 
-
-The same tests are run as a part of documentation processing script
-which is also executed as a GitHub Action every time changes are
-commited.
+The test suite and documentation build are also executed automatically
+as GitHub Actions workflows whenever changes are committed or proposed
+in a pull request.
 
 ## Documentation
 Documentation for the package can be found in the `doc` subdirectory in

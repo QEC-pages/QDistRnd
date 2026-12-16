@@ -1,13 +1,13 @@
-cff-version: 1.1.0
+cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 authors:
   - family-names: Pryadko
     given-names: "Leonid P."
-    orcid: https://orcid.org/0000-0002-4990-0259
+    orcid: "https://orcid.org/0000-0002-4990-0259"
   - family-names: Shabashov
-    given-names: "V. A."
+    given-names: "Vadim A."
   - family-names: Kozin
-    given-names: "V. K."
+    given-names: "Valerii K."
 title: "QDistRnd: Calculate the distance of a q-ary quantum stabilizer code"
 version: v0.9.6
 date-released: 2026-12-14
@@ -20,6 +20,18 @@ keywords:
   - "quantum error correcting code"
   - "minimal distance"
   - "GAP package"
-license:
-  - GPL-2.0-or-later
- 
+license: GPL-2.0-or-later
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Pryadko
+      given-names: "Leonid P."
+      orcid: "https://orcid.org/0000-0002-4990-0259"
+    - family-names: Shabashov
+      given-names: "Vadim A."
+    - family-names: Kozin
+      given-names: "Valerii K."
+  title: "QDistRnd: A GAP package for computing the distance of quantum error-correcting codes"
+  journal: "Journal of Open Source Software"
+  doi: "10.21105/joss.04120"
+  year: 2022

@@ -54,11 +54,14 @@ codes are given, see Section <Ref Sect="Section_DistanceFunctions"/>
 In addition, a format for storing matrices associated with $q$-ary
 quantum codes is introduced and implemented, see
 Chapter <Ref Chap="Chapter_FileFormat"/> and
-Sec. <Ref Sect="Section_IOFunctions"/>.  The
-format is based on the well establised MaTrix market eXchange (MTX)
-Coordinate format developed at NIST, and is designed for full backward
-compatibility with this format.  Thus, the files are readable by any
-software package which supports MTX.
+Sec. <Ref Sect="Section_IOFunctions"/>.  Exported files use the well
+established MaTrix market eXchange (MTX) Coordinate format developed at
+NIST, and are designed for full backward compatibility so that they are
+readable by any software package which supports MTX.  For import,
+`ReadMTXE` accepts all compatible NIST MatrixMarket variants
+(`coordinate` and `array` formats; `integer`, `pattern`, and `complex`
+fields; and `general`, `symmetric`, `skew-symmetric`, and `hermitian`
+symmetries).
 
 The routines in the package are derived from the code originally written
 by one of the authors (LPP).  A related Covering Set algorithm has a
@@ -76,8 +79,6 @@ formats and generality, as opposed to performance.  Nevertheless, the
 routines are sufficiently fast when dealing with codes of practically
 important block lengths $n\lesssim 10^3$.
 
-@Chapter Examples
-
 @Chapter Description
 
 @Section Elementary version
@@ -94,7 +95,7 @@ is to find the smallest weight of a non-zero vector $c$ over the same
 field $F$, such that $c$ be orthogonal with the rows of $P$, $Pc^T=0$,
 and linearly independent from the rows of $Q$.
 
-@Subsection The algorithm
+@Subsection The procedure
 @SubsectionLabel TheProcedure
 
 We first construct a generator matrix $G$ whose rows form
@@ -209,7 +210,7 @@ equivalent to a more physical approach in terms of a lifted Pauli
 group suggested by Gottesman <Cite
 Key="Gottesman-prime-power-2014"/>.
 
-@Subsection The algorithm
+@Subsection Algorithm details
 @SubsectionLabel TheAlgorithmDetails 
 
 @LatexOnly \noindent\underline{%
@@ -259,7 +260,7 @@ putative codeword are set to be zero, and the remaining positions are
 constructed with the help of linear algebra.  In this case, the
 optimal choice <Cite Key="Dumer-Kovalev-Pryadko-IEEE-2017"/> is to
 take $s\approx n(1-\theta)$, where $\theta $ is the erasure threshold
-of the family of the codes under consideration.  Since $\theta\ge R$
+of the family of the codes under consideration.  Since $\theta\le 1-R$
 (here $R=k/n$ is the code rate), here more zeros must be selected, and
 the complexity would grow (assuming the distance $d$ remains the same,
 which is usually **not** the case for LDPC codes).
@@ -297,11 +298,11 @@ do with non-trivial **quantum** codewords which must be linearly
 independent from the rows of $Q$).
 
 On the other hand, for every permutation $S$ in the algorithm <Ref
-Subsect="Subsection_TheProcedure"/>, the matrix $G_S$ contains exactly
+Subsect="Subsection_TheProcedure"/>, the matrix $G_S$ contains at least
 $k=n-$`rank`$(P)-$`rank`$(Q)$ rows orthogonal to rows of $P$ and
 linearly independent from rows of $Q$ (with columns properly
 permuted).  These vectors contain at least $s$ zeros, where
-$[1-\theta_*(P,Q)] n\le s\le n-$`rank`$(Q)$, where $\theta_*(P,Q)$ is
+$[1-\theta_*(P,Q)] n\le s\le n-$`rank`$(P)-1$, where $\theta_*(P,Q)$ is
 the erasure threshold for $Z$-like codewords in the quantum CSS code
 with $H_X=P$ and $H_Z=Q$.
 
@@ -310,7 +311,7 @@ with $H_X=P$ and $H_Z=Q$.
 **What is it that we do not understand?**
 @LatexOnly }
 
-What missing is an understanding of the statistics of the ISs of
+What is missing is an understanding of the statistics of the ISs of
 interest, namely, the ISs that overlap with a minimum-weight codeword
 in one (or a few) positions.  
 
@@ -350,8 +351,8 @@ decreasing as an exponent of the parameter $\langle n\rangle$, the
 
 The hypothesis about all $P(c_i)$ being equal to $\lambda_w$ is
 testable, e.g., if one considers the distribution of the ratios
-$x_i=n_i/N$, where $N=\sum_{i=1}^m n_i$ is the total number of
-codewords found.  These quantities sum up to one and are distributed
+$x_i=n_i/N_{\rm tot}$, where $N_{\rm tot}=\sum_{i=1}^m n_i$ is the total
+number of codewords found.  These quantities sum up to one and are distributed
 according to multinomial distribution<Cite
 Key="Steel-1953"/>.  Further, under our assumption
 of all $P(c_i)$ being equal, we also expect the outcome probabilities
@@ -359,16 +360,16 @@ in the multinomial distribution to be all equal, $\pi_i=1/m$, $1\le
 i\le m$.
 
 This hypothesis can be tested using Pearson's $\chi^2$ test.  Namely,
-in the limit where the total number of observations $N$ diverges, the
-quantity $$ X^2=\sum_{i=1}^m \frac{(n_i-N \pi_i)^2}{ N\pi_i}=
-N^{-1}\sum_{i=1}^m \frac{n_i^2}{\pi_i}-N
-\stackrel{\pi_i=1/m}\to\frac{m}{N}\sum_{i=1}^m n_i^2-N, $$ is expected to be
-distributed according to the $\chi^2_{m-1}$ distribution with $m-1$
-parameters, see <Cite Key="Chernoff-Lehmann-1954"/> <Cite
-Key="Cramer-book-1999"/>.
+in the limit where the total number of observations $N_{\rm tot}$ diverges,
+the quantity $$ X^2=\sum_{i=1}^m \frac{(n_i-N_{\rm tot} \pi_i)^2}
+{N_{\rm tot}\pi_i}=N_{\rm tot}^{-1}\sum_{i=1}^m \frac{n_i^2}{\pi_i}
+-N_{\rm tot}\stackrel{\pi_i=1/m}\to\frac{m}{N_{\rm tot}}\sum_{i=1}^m n_i^2
+-N_{\rm tot}, $$ is expected to be distributed according to the
+$\chi^2_{m-1}$ distribution with $m-1$ degrees of freedom, see <Cite
+Key="Chernoff-Lehmann-1954"/> <Cite Key="Cramer-book-1999"/>.
 
 In practice, we can approximate with the $\chi^2_{m-1}$ distribution
-as long as the total $N$ be large compared to the number $m$ of the
+as long as the total $N_{\rm tot}$ be large compared to the number $m$ of the
 codewords found (i.e., the average $\langle n\rangle$ must be large,
 which is the same condition as needed for confidence in the result.)
 
@@ -399,8 +400,6 @@ $q$ is a power of a prime, $q=p^m$.
   $q$.  In such a case, elements of the field are stored
   directly as integers.  After reading, these are taken modulo $p$,
   thus, e.g., with $p=7$, values $-1$, $6$, or $13$ are all equivalent.
-
-
 * When $q=p^m$ with $m &gt; 1$, $F$ is an extension field.  Non-zero
   elements of such a field can be represented as integer powers of a
   primitive element $\alpha$, a primitive root of unity in the field.
@@ -410,16 +409,16 @@ $q$ is a power of a prime, $q=p^m$.
   such that $f(x)$ divides $x^n-1$ is $n=p^m-1$.  Alternatively, field
   elements can be represented as $p$-ary polynomials modulo the chosen
   primitive polynomial $f(x)$.
-  
+
   Either definition requires that the primitive polynomial be
   specified.  By default, GAP uses Conway polynomials to represent
   field elements.  For details, as well as a large collection of
   Conway polynomials, please see the web page maintained by Frank
-  Luebeck <Cite Key="ConwayPol-2022"/>.
+  Lübeck <Cite Key="ConwayPol-2022"/>.
 
 In the actual file format, three different and mutually exclusive
-storage options for elements of an extension field can in be used.
-    
+storage options for elements of an extension field can be used.
+
 * First, assuming all elements needed are actually in the
   corresponding prime field $\mathop{\rm GF}(p)$, the integer values (mod $p$)
   directly correspond to the values of field elements.  This is the
@@ -427,14 +426,12 @@ storage options for elements of an extension field can in be used.
   condition already over integers, and retain orthogonality over
   Z$(q)$ with any $q$ (what is more relevant here, the same matrix
   would work with any prime field).  (**this is currently not implemented**)
-  
 * Second option, and the only option currently implemented for
   extension fields, is to store the powers of the primitive element
   for each non-zero element in the field, and $-1$ for zero.
-  
 * Third option, is to take the coefficients of $p$-ary polynomial
   $a_0+a_1x+a_2x^2+\ldots +a_{m-1}x^{m-1}$ as
-  digits of a $p$-ary integer $(a_{m-1}a_{m-2}\ldots a_2a_1)_p$. 
+  digits of a $p$-ary integer $(a_{m-1}a_{m-2}\ldots a_1 a_0)_p$.
   (**this is currently not implemented**)
         
 @Subsection Matrix storage format
@@ -464,24 +461,21 @@ The ordering of the columns is governed by a parameter
 `pair`, optional in the function `ReadMTXE` and required in `WriteMTXE`.
 
 * With `pair=0` the matrix elements are stored in the usual order.  In
-  this case the MTX header should use the `integer` type.  This is the
-  defailt storage format for stabilizer generator matrices of CSS
+  this case the MTX header should use the `integer` (or `pattern`) type.
+  This is the default storage format for stabilizer generator matrices of CSS
   codes, and also the internal matrix format for single-block matrices
   accepted by the function `DistRandCSS`, see Section <Ref
   Sect="Section_DistanceFunctions"/>.
-
 * With `pair=1` the block matrix $(A,B)$ is stored with intercalated
   columns $(a_1,b_1,\ldots,a_n,b_n)$; the MTX header should use the
-  `integer` type.  This is the internal matrix format for two-block
-  matrices accepted by the functions `DistRandStab` (<Ref
+  `integer` (or `pattern`) type.  This is the internal matrix format for
+  two-block matrices accepted by the functions `DistRandStab` (<Ref
   Sect="Section_DistanceFunctions"/>) and `WriteMTXE` (<Ref
   Sect="Section_IOFunctions"/>), and returned by `ReadMTXE` (<Ref
   Sect="Section_IOFunctions"/>).
-
 * With `pair=2` the block matrix $(A,B)$ is stored with separated
   columns $(a_1,\ldots,a_n, b_1,\ldots,b_n)$; the MTX header should also
-  use the `integer` type.
-
+  use the `integer` (or `pattern`) type.
 * With `pair=3` the block matrix $(A,B)$ is stored as a complex matrix
   $A+iB$, with columns $(a_1 + i b_1,\ldots,a_n + i b_n)$. In this
   case `type=complex`, since matrix elements are represented as
@@ -500,10 +494,21 @@ intercalated columns.
 
 The first line must have the following form:
 @BeginCode MMXFormatLine1
-%%MatrixMarket matrix coordinate `type` general
+%%MatrixMarket matrix format type symmetry
 @EndCode
 @InsertCode MMXFormatLine1
-with `type` either `integer` or `complex`.
+where `%%MatrixMarket` is case-sensitive and the remaining keywords are
+case-insensitive.  While `WriteMTXE` always produces `coordinate`
+`general` files with `type` equal to `integer` or `complex`, `ReadMTXE`
+accepts all compatible NIST MatrixMarket variants:
+* `format`: `coordinate` (sparse) or `array` (dense, column-major order).
+* `type`: `integer`, `pattern` (implicit entry value $1$), or `complex`.
+  The `real` type is strictly rejected.
+* `symmetry`: `general`, `symmetric`, `skew-symmetric`, or `hermitian`.
+  Non-`general` matrices must be square and store only lower-triangle
+  entries ($i \ge j$, or $i &gt; j$ for `skew-symmetric`); NIST invalid
+  combinations (`array` with `pattern`, `pattern` with `skew-symmetric`
+  or `hermitian`, and `hermitian` with non-`complex`) are rejected.
 
 The second line is optional and specifies the field, the primitive
 polynomial used (in the case of an extension field), and the storage
@@ -515,8 +520,8 @@ Here the records should be separated by one or more spaces;
 while `field`, `polynomial`, and `format` **should not contain any spaces.**
 Any additional records in this line will be silently ignored.
 
-The `field` option should specify a valid field, `GF(q)` or
-`GF(p^m)`, where $q>1$ should be a power of the prime $p$. 
+The `field` option should specify a valid field, `Z(p)`, `GF(q)`, or
+`GF(p^m)`, where $p$ is a prime and $q>1$ is a power of a prime $p$.
 
 The `polynomial` should be a valid expanded monic polynomial with
 integer coefficients, with a single independent variable `x`; it
@@ -531,12 +536,10 @@ fields with $m>1$) or "VectorInt".
 
 - `AdditiveInt` indicates that values listed
   are expected to be in the corresponding prime field and should be
-  interpreted as integers mod $p$.  
-  
+  interpreted as integers mod $p$.
 - `PowerInt` indicates that field elements are
-  represented as integers powers of the primitive element, root of
-  the primitive polynomial, or $-1$ for the zero field element.  
-
+  represented as integer powers of the primitive element, root of
+  the primitive polynomial, or $-1$ for the zero field element.
 - `VectorInt` corresponds to encoding coefficients of a degree-$(m-1)$
   $p$-ary polynomial representing field elements into a $p$-ary
   integer.  In this notation, any negative value will be taken mod
@@ -549,7 +552,7 @@ integer coefficients $a_i$ will be interpreted modulo `p`.  **The primitive poly
 should not contain any spaces.**  
 
 @BeginCode MMXFormatLine2 
-% Field: GF(`q`) PrimitiveP(x): `polynomial` 
+% Field: GF(q) PrimitiveP(x): polynomial
 @EndCode 
 @InsertCode MMXFormatLine2 
 
@@ -579,21 +582,26 @@ starting with the `%` symbol:
 @InsertCode MMXFormatLine3
 
 After the comment section, in agreement with MTX format, goes the line
-giving the dimensions of the matrix and the number of non-zero elements:
+giving the dimensions of the matrix (and, for `coordinate` format, the
+number of stored non-zero entries):
 @BeginCode MMXFormatLineA
-rows     columns     `(number of non-zero elements)`
+rows     columns     (number of non-zero elements, coordinate format only)
 @EndCode
 @InsertCode MMXFormatLineA
 
-Then all non-zero elements are listed as three or four integers according to the `type`:
+For `coordinate` format, all stored non-zero entries are listed according
+to `type` (`i j` for `pattern`, three integers for `integer`, or four
+integers for `complex`).  For `array` format, entries are listed one per
+line in column-major order (`element[i,j]` for `integer`, or
+`a[i,j] b[i,j]` for `complex`).
 
-* `type=integer`:
+* `type=integer` (`coordinate`):
 @BeginCode  MMXFormatLineB
 i     j     element[i,j]
 @EndCode
 @InsertCode MMXFormatLineB
 
-* `type=complex`:       
+* `type=complex` (`coordinate`):       
 @BeginCode  MMXFormatLineC
 i     j     a[i,j]     b[i,j]
 @EndCode
@@ -638,7 +646,7 @@ used, it is recommended that orthogonality of matrices be checked.
 
 @Section Example MTXE files
 
-In this section we give two sample MTXE files storing the stabilizer generator
+In this section we give three sample MTXE files storing the stabilizer generator
 matrix of 5-qubit codes.
 
 First, matrix (with one redundant linearly-dependent row) stored with
@@ -680,7 +688,7 @@ This same matrix is stored in the file `matrices/n5k1A.mtx`.  This is
 how the matrix can be read and distance calculated:
 @BeginExample
         filedir:=DirectoriesPackageLibrary("QDistRnd","matrices");;
-    lis:=ReadMTXE(Filename(filedir,"n5k1A.mtx" ));;
+    lis:=ReadMTXE(Filename(filedir,"n5k1A.mtx"), 1);;
     Print("field ",lis[1],"\n");
 #! field GF(7)
     dist:=DistRandStab(lis[3],100,0 : field:=lis[1]);
@@ -695,7 +703,7 @@ number of columns equals the code length.
 @BeginCode SampleFileB
 %%MatrixMarket matrix coordinate complex general
 % works with any prime field
-% 5-qubit code generator matrix / normal storage with intercalated cols
+% 5-qubit code generator matrix / complex storage with paired columns
 % [[5,1,3]]_p
 4 5 16
 1 1 1 0
