@@ -515,4 +515,161 @@ gap> fnCplxErr := WriteRaw("err_cplx_pair0.mtx", Concatenation(
 gap> CheckErr(function() ReadMTXE(fnCplxErr, 0); end);
 Error, ReadMTXE: complex matrix must have pair=3, not 0
 false
+
+# 9. Duplicate coordinate entries (dist-m4ri-compatible summation + InfoWarning)
+gap> CaptureWarns := function(fn)
+>   local warns, oldLvl, oldBreak, nopts, res;
+>   warns := [];
+>   oldLvl := InfoLevel(InfoWarning);
+>   oldBreak := BreakOnError;
+>   nopts := Length(OptionsStack);
+>   SetInfoLevel(InfoWarning, 1);
+>   SetInfoHandler(InfoWarning, function(cls, lvl, list)
+>     Add(warns, Concatenation(List(list, String)));
+>   end);
+>   BreakOnError := false;
+>   res := CALL_WITH_CATCH(fn, []);
+>   BreakOnError := oldBreak;
+>   SetInfoHandler(InfoWarning, DefaultInfoHandler);
+>   SetInfoLevel(InfoWarning, oldLvl);
+>   while Length(OptionsStack) > nopts do
+>     PopOptions();
+>   od;
+>   if not res[1] then
+>     Error("CaptureWarns: unexpected error");
+>   fi;
+>   return [res[2], warns];
+> end;;
+
+# 9a. GF(2) XOR cancellation: triple (1,1) -> 1 and double (1,2) -> 0
+gap> fnDup2 := WriteRaw("dup_gf2.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate integer general\n",
+>   "2 3 6\n",
+>   "1 1 1\n",
+>   "1 2 1\n",
+>   "1 1 1\n",
+>   "1 2 1\n",
+>   "1 1 1\n",
+>   "2 3 1\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDup2); end);;
+gap> [cw[1][3] = One(GF(2)) * [[1,0,0],[0,0,1]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "2 position(s)") <> fail,
+>     PositionSublist(cw[2][1], "(first: row 1, col 1, 1-based)") <> fail,
+>     PositionSublist(cw[2][1], "1 position(s) became zero") <> fail];
+[ true, true, true, true, true ]
+
+# 9b. GF(5) addition (2+4=1) and cancellation (2+3=0)
+gap> fnDup5 := WriteRaw("dup_gf5.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate integer general\n",
+>   "% Field: GF(5)\n",
+>   "2 2 5\n",
+>   "1 1 2\n",
+>   "1 2 2\n",
+>   "1 1 4\n",
+>   "1 2 3\n",
+>   "2 2 4\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDup5); end);;
+gap> [cw[1][3] = One(GF(5)) * [[1,0],[0,4]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "2 position(s)") <> fail,
+>     PositionSublist(cw[2][1], "values summed in GF(5)") <> fail,
+>     PositionSublist(cw[2][1], "1 position(s) became zero") <> fail];
+[ true, true, true, true, true ]
+
+# 9c. pattern duplicates (mod 2 and mod 3)
+gap> fnDupPat := WriteRaw("dup_pat.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate pattern general\n",
+>   "2 2 3\n",
+>   "1 1\n",
+>   "1 1\n",
+>   "2 2\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDupPat); end);;
+gap> [cw[1][3] = One(GF(2)) * [[0,0],[0,1]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "1 position(s) became zero") <> fail];
+[ true, true, true ]
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDupPat : field := GF(3)); end);;
+gap> [cw[1][3] = One(GF(3)) * [[2,0],[0,1]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "0 position(s) became zero") <> fail];
+[ true, true, true ]
+
+# 9d. symmetric and skew-symmetric off-diagonal duplicates
+gap> fnDupSym := WriteRaw("dup_sym.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate integer symmetric\n",
+>   "% Field: GF(5)\n",
+>   "2 2 3\n",
+>   "1 1 1\n",
+>   "2 1 2\n",
+>   "2 1 2\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDupSym); end);;
+gap> [cw[1][3] = One(GF(5)) * [[1,4],[4,0]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "1 position(s)") <> fail,
+>     PositionSublist(cw[2][1], "row 2, col 1") <> fail];
+[ true, true, true, true ]
+gap> fnDupSkew := WriteRaw("dup_skew.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate integer skew-symmetric\n",
+>   "% Field: GF(5)\n",
+>   "2 2 2\n",
+>   "2 1 2\n",
+>   "2 1 3\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDupSkew); end);;
+gap> [cw[1][3] = NullMat(2, 2, GF(5)), Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "1 position(s) became zero") <> fail];
+[ true, true, true ]
+
+# 9e. complex (pair=3) and hermitian duplicates
+gap> fnDupCplx := WriteRaw("dup_cplx.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate complex general\n",
+>   "% Field: GF(5)\n",
+>   "1 2 4\n",
+>   "1 1 2 1\n",
+>   "1 1 3 4\n",
+>   "1 2 1 2\n",
+>   "1 2 2 3\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDupCplx); end);;
+gap> [cw[1][3] = One(GF(5)) * [[0,0,3,0]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "2 position(s)") <> fail,
+>     PositionSublist(cw[2][1], "1 position(s) became zero") <> fail];
+[ true, true, true, true ]
+gap> fnDupHerm := WriteRaw("dup_herm.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate complex hermitian\n",
+>   "% Field: GF(5)\n",
+>   "2 2 3\n",
+>   "1 1 2 0\n",
+>   "2 1 1 2\n",
+>   "2 1 2 1\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDupHerm); end);;
+gap> [cw[1][3] = One(GF(5)) * [[2,0,3,2],[3,3,0,0]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "1 position(s)") <> fail,
+>     PositionSublist(cw[2][1], "0 position(s) became zero") <> fail];
+[ true, true, true, true ]
+
+# 9f. GF(4) VectorInt duplicates (1 + a = a^2, and (a^2) + (a^2) = 0)
+gap> fnDup4 := WriteRaw("dup_gf4_vec.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate integer general\n",
+>   "% Field: GF(2^2) PrimitiveP(x): x^2+x+1 Format: VectorInt\n",
+>   "1 2 4\n",
+>   "1 1 1\n",
+>   "1 1 2\n",
+>   "1 2 3\n",
+>   "1 2 3\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDup4); end);;
+gap> [cw[1][3] = [[PrimitiveRoot(GF(4)) ^ 2, Zero(GF(4))]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "2 position(s)") <> fail,
+>     PositionSublist(cw[2][1], "1 position(s) became zero") <> fail];
+[ true, true, true, true ]
+
+# 9g. pair=2 (grouped columns) duplicates summed before intercalated conversion
+gap> fnDupPair2 := WriteRaw("dup_pair2.mtx", Concatenation(
+>   "%%MatrixMarket matrix coordinate integer general\n",
+>   "% Field: GF(5)\n",
+>   "1 4 5\n",
+>   "1 1 2\n",
+>   "1 1 4\n",
+>   "1 3 2\n",
+>   "1 3 3\n",
+>   "1 4 4\n"));;
+gap> cw := CaptureWarns(function() return ReadMTXE(fnDupPair2, 2); end);;
+gap> [cw[1][2] = 1, cw[1][3] = One(GF(5)) * [[1, 0, 0, 4]], Length(cw[2]) = 1,
+>     PositionSublist(cw[2][1], "2 position(s)") <> fail,
+>     PositionSublist(cw[2][1], "1 position(s) became zero") <> fail];
+[ true, true, true, true, true ]
 gap> STOP_TEST("mtx_variants.tst", 1);

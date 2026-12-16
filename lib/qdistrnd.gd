@@ -96,7 +96,7 @@ DeclareGlobalFunction("DistRandStab");
 #! @Section IOFunctions
 
 #! @Returns a list [`field`, `pair`, `Matrix`, `array_of_comment_strings`]
-#! @Arguments FilePath [,pair] : field:=GF(2)
+#! @Arguments FilePath [,pair] : field:=GF(2), format:=fail
 #!
 #! @Description Read a matrix from an MTX or MTXE file, supporting all
 #! compatible NIST Matrix Market eXchange formats as well as the extended
@@ -117,6 +117,11 @@ DeclareGlobalFunction("DistRandStab");
 #!   * `pair=3`: the only option for `type=complex` (and its default),
 #!     with elements specified as "complex" pairs $(a, b)$.
 #! * `field` (Options stack): Galois field, default $\mathop{\rm GF}(2)$.
+#!   **Must** match that given in the file (if any).
+#! * `format` (Options stack): integer encoding format for field elements,
+#!   one of `"AdditiveInt"`, `"PowerInt"`, or `"VectorInt"`. If omitted,
+#!   taken from the file's `Format:` header, defaulting to `"AdditiveInt"`
+#!   for prime fields and `"VectorInt"` for extension fields ($m &gt; 1$).
 #!   **Must** match that given in the file (if any).
 #!
 #! __Notice__: with `pair=1` and `pair=2`, the number of matrix columns
@@ -141,23 +146,35 @@ DeclareGlobalFunction("DistRandStab");
 #!   `skew-symmetric` or `hermitian`, and `hermitian` with non-`complex`)
 #!   are rejected.
 #!
-#! The 2nd line (optional) may contain:
+#! The 2nd line (optional) may specify `Field:`, a polynomial keyword
+#! (`PrimitiveP(x):`, `IrreducibleP(x):`, or `Poly(x):`), and `Format:` in
+#! any order:
 #! @BeginCode LineTwoA
 #! % Field: valid_field_name_in_GAP
 #! @EndCode
 #! @InsertCode LineTwoA
 #! or
 #! @BeginCode LineTwoB
-#! % Field: valid_field_name_in_GAP PrimitiveP(x): polynomial
+#! % Field: valid_field_name_in_GAP PrimitiveP(x): polynomial Format: format
 #! @EndCode
 #! @InsertCode LineTwoB
 #!
 #! Any additional entries in the second line are silently ignored. By
 #! default, $\mathop{\rm GF}(2)$ is assumed; the default can be overridden
-#! by the optional `field` argument. If the field is specified both in the
-#! file and by the optional argument, the corresponding values must match.
-#! Primitive polynomial (if any) is only checked in the case of an
+#! by the optional `field` argument. If the field or format is specified
+#! both in the file and by an optional argument, the corresponding values
+#! must match. The polynomial specification (if any) is only checked for an
 #! extension field; it is silently ignored for a prime field.
+#!
+#! If an extension-field file omits `Format:` (and no `format` option is
+#! passed) but contains a comment matching `"Powers of GF("`, `ReadMTXE`
+#! emits an `InfoWarning` advising that the file is read using the default
+#! `VectorInt` format and how to select `PowerInt` if intended.
+#!
+#! In `coordinate` files, duplicate entries at the same $(i, j)$ position
+#! are summed in `field` (matching `dist-m4ri` conventions), and an
+#! `InfoWarning` reports the number of duplicated positions and how many
+#! summed to zero.
 #!
 #! See Chapter <Ref Chap="Chapter_FileFormat"/> for the details of how the
 #! elements of the field are represented depending on whether the field is
@@ -165,7 +182,7 @@ DeclareGlobalFunction("DistRandStab");
 #! prime, and $m &gt; 1$.
 DeclareGlobalFunction("ReadMTXE");
 
-#! @Arguments StrPath, pair, matrix [,comment[,comment]] : field:=GF(2)
+#! @Arguments StrPath, pair, matrix [,comment[,comment]] : field:=GF(2), format:=fail
 #! @Returns no output
 #! @Description
 #! Export a `matrix` in Extended MatrixMarket (`coordinate` `general`)
@@ -184,12 +201,22 @@ DeclareGlobalFunction("ReadMTXE");
 #! * optional `comment`: one or more strings, or a single list of strings
 #!   (such as `lis[4]` returned by `ReadMTXE`), to be written after the
 #!   MTX header line.
+#! * `field` (Options stack): Galois field. If omitted, inferred from
+#!   `matrix` when possible (defaulting to $\mathop{\rm GF}(2)$).
+#! * `format` (Options stack): integer encoding format, one of
+#!   `"AdditiveInt"`, `"PowerInt"`, or `"VectorInt"`. If omitted, defaults
+#!   to `"AdditiveInt"` for prime fields or when all entries of an
+#!   extension-field matrix lie in the prime subfield $\mathop{\rm GF}(p)$
+#!   (in which case `PrimitiveP(x):` is omitted from the header), and to
+#!   `"VectorInt"` otherwise. Specifying `format:="AdditiveInt"` when an
+#!   extension-field matrix contains entries outside $\mathop{\rm GF}(p)$
+#!   raises an error.
 #!
-#! The second line (`% Field: ...`) specifying the field is written
-#! automatically **only** when the GAP option `field` is provided. If the
-#! `field` option is omitted, the field used to format entries is inferred
-#! from `matrix` when possible (defaulting to $\mathop{\rm GF}(2)$), and
-#! no `% Field:` line is emitted.
+#! The second line (`% Field: ...` / `% Format: ...`) is written
+#! automatically when the `field` option is provided, when the field is an
+#! extension field ($m &gt; 1$), or when `format` is explicitly specified.
+#! For a prime field with both `field` and `format` omitted, no second-line
+#! header is emitted.
 #!
 #! See Chapter <Ref Chap="Chapter_FileFormat"/> for the details of how the
 #! elements of the field are represented depending on whether the field is
@@ -236,35 +263,44 @@ DeclareGlobalFunction("QDR_DoProbOut");
 #! @Arguments str
 DeclareGlobalFunction("QDR_ParseFieldStr");
 
-#! @Description Parse non-empty string `str` as a polynomial over the field
-#! `F`. Only characters in `"0123456789*+-^x"` are allowed in the string.
-#! In particular, no spaces are allowed.
-#! @Returns the corresponding polynomial
+#! @Description Parse non-empty string `str` as a univariate polynomial
+#! over the field `F` (including constant polynomials such as `"0"` or
+#! `"1"`). Only characters in `"0123456789*+-^x"` are allowed in the
+#! string (in particular, no spaces are allowed), and Laurent polynomials
+#! with negative powers of `x` are rejected.
+#! @Returns the corresponding univariate polynomial over `F`
 #! @Arguments F, str
 DeclareGlobalFunction("QDR_ParsePolyStr");
 
 #! @Description Create a header string describing the finite field `F` for
-#! use in the function `WriteMTXE`.
+#! use in the function `WriteMTXE`. The field is formatted canonically as
+#! `GF(p)` for prime fields or `GF(p^m)` for extension fields (including
+#! tower fields).
 #! If `F` is a prime Galois field, just specify it:
 #! @BeginCode FieldHeaderPrime
 #! % Field: GF(p)
 #! @EndCode
 #! @InsertCode FieldHeaderPrime
 #! For an extension field $\mathop{\rm GF}(p^m)$ with $p$ prime and $m &gt; 1$,
-#! also give the primitive polynomial **which should not contain any
+#! unless `format:="AdditiveInt"` is given, also include the minimal
+#! polynomial of `PrimitiveRoot(F)` over $\mathop{\rm GF}(p)$ **without any
 #! spaces**. For example,
 #! @BeginCode FieldHeaderExt
 #! % Field: GF(7^4) PrimitiveP(x): x^4-2*x^2-3*x+3
 #! @EndCode
 #! @InsertCode FieldHeaderExt
+#! When the optional `format` (`"AdditiveInt"`, `"PowerInt"`, or
+#! `"VectorInt"`) is supplied via the Options stack, `" Format: "`
+#! followed by `format` is appended to the header string.
 #! See Chapter <Ref Chap="Chapter_FileFormat"/> for details.
 #! @Returns the created header string
-#! @Arguments F
+#! @Arguments F : format:=fail
 DeclareGlobalFunction("QDR_FieldHeaderStr");
 
 #! @Description Process the field header (second line in the MTXE file
-#! format), including the field, `PrimitiveP(x):` record, and anything else.
-#! Supported format options:
+#! format), including `Field:`, a polynomial specification
+#! (`PrimitiveP(x):`, `IrreducibleP(x):`, or `Poly(x):`), and `Format:`.
+#! Supported header records (which may appear in any order):
 #! @BeginCode FieldHeaderA
 #! % Field: field PrimitiveP(x): polynomial Format: format
 #! @EndCode
@@ -272,54 +308,67 @@ DeclareGlobalFunction("QDR_FieldHeaderStr");
 #!
 #! Here the records should be separated by one or more spaces, while
 #! `field`, `polynomial`, and `format` **should not contain any spaces.**
-#! Any additional records in this line will be silently ignored.
+#! Duplicate `Field:`, `Format:`, or polynomial keywords are rejected; any
+#! additional unrecognized tokens on a recognized header line are silently
+#! ignored.
 #!
-#! The `field` option should specify a valid field, `Z(p)`, `GF(q)`, or
+#! The `field` value should specify a valid field, `Z(p)`, `GF(q)`, or
 #! `GF(p^m)`, where $q &gt; 1$ is a power of the prime $p$.
 #!
-#! The `polynomial` should be a valid expanded monic polynomial with
-#! integer coefficients, with a single independent variable `x`; it should
-#! contain no spaces. An error will be signaled if `polynomial` is not a
-#! valid primitive polynomial of the `field`. This argument is optional;
-#! by default, the Conway polynomial will be used.
+#! The `polynomial` should be a valid expanded monic degree-$m$ polynomial
+#! with integer coefficients in the single variable `x`, containing no
+#! spaces. With `PrimitiveP(x):`, it must be a primitive polynomial over
+#! $\mathop{\rm GF}(p)$. With `IrreducibleP(x):` or `Poly(x):`, any monic
+#! irreducible polynomial of degree $m$ over $\mathop{\rm GF}(p)$ is
+#! accepted for `VectorInt` and `AdditiveInt`, whereas `PowerInt` strictly
+#! requires `PrimitiveP(x):`. If no polynomial is specified, the minimal
+#! polynomial of `PrimitiveRoot(F)` (typically the Conway polynomial) is
+#! used.
 #!
-#! The optional `format` string (**not implemented**) should be
-#! `"AdditiveInt"` (the default for prime fields), `"PowerInt"` (the
-#! default for extension fields with $m &gt; 1$), or `"VectorInt"`.
+#! The optional `format` string (from the file's `Format:` header or the
+#! `format` option on the Options stack) must be `"AdditiveInt"` (the
+#! default for prime fields), `"VectorInt"` (the default for extension
+#! fields with $m &gt; 1$), or `"PowerInt"`.
 #!
-#! `AdditiveInt` indicates that values listed are expected to be in the
-#! corresponding prime field and should be interpreted as integers mod $p$.
-#! `PowerInt` indicates that field elements are represented as integer
-#! powers of the primitive element, root of the primitive polynomial, or
-#! $-1$ for the zero field element.
-#! `VectorInt` corresponds to encoding coefficients of a degree-$(m-1)$
-#! $p$-ary polynomial representing field elements into a $p$-ary integer.
-#! In this notation, any negative value will be taken mod $p$, thus $-1$
-#! will be interpreted as $p-1$, the additive inverse of the field $1$.
+#! * `AdditiveInt` indicates that values lie in the prime subfield
+#!   $\mathop{\rm GF}(p)$ and are interpreted as integers modulo $p$.
+#! * `PowerInt` indicates that field elements are represented as
+#!   non-negative integer powers of the root $\beta$ of the primitive
+#!   polynomial, or $-1$ for the zero element.
+#! * `VectorInt` encodes coefficients of a degree-$(m-1)$ $p$-ary
+#!   polynomial $\sum_{j=0}^{m-1} a_j \beta^j$ as the base-$p$ integer
+#!   $(a_{m-1}\ldots a_1 a_0)_p$. Negative values are taken modulo $p$, so
+#!   $-1$ is interpreted as $p-1$, the additive inverse of `One(F)`.
 #!
 #! On input, `recs` should contain a list of tokens obtained by splitting
-#! the field record line; `optF` should be assigned to
-#! `ValueOption("field")` or `fail`.
+#! the second line; `optF` should be `ValueOption("field")` or `fail`.
 #!
-#! @Arguments recs, optF
-#! @Returns the list `[Field, ConversionDegree, FormatIndex]` (plus
-#! anything else we may need in the future); the list is to be used as the
-#! second parameter in `QDR_ProcEntry()`
+#! @Arguments recs, optF : format:=fail
+#! @Returns the list `[Field, ConversionDegree, FormatIndex, Root]` to be
+#! used as the second parameter in `QDR_ProcEntry()`
 DeclareGlobalFunction("QDR_ProcessFieldHeader");
 
-#! @Description Convert a string entry which should represent an integer to
-#! the Galois field element as specified in `fmt`.
+#! @Description Convert a string entry representing an integer into a
+#! Galois field element as specified in `fmt`.
 #! * `str`: the string representing an integer.
-#! * `fmt`: a list `[Field, ConversionDegree, FormatIndex]` where:
+#! * `fmt`: a list `[Field, ConversionDegree, FormatIndex, Root]` (legacy
+#!   3-element lists `[Field, ConversionDegree, FormatIndex]` are also
+#!   accepted using `PrimitiveRoot(Field)^ConversionDegree` as `Root`),
+#!   where:
 #!   - `Field` is the Galois field $\mathop{\rm GF}(p^m)$ of the code;
-#!   - `ConversionDegree` $c$: every element $x$ read is replaced with
-#!     $x^c$, which may be needed if a non-standard primitive polynomial is
-#!     used to define the field;
-#!   - `FormatIndex` in `{0, 1, 2}`: `0` indicates no conversion (just a
-#!     modular integer); `1` indicates that the integer represents a power
-#!     of the primitive element, or $-1$ for 0; `2` indicates that the
-#!     integer encodes coordinates of a length-$m$ vector as the digits of
-#!     a $p$-ary integer (**not yet implemented**).
+#!   - `ConversionDegree` is $\log_\alpha(\beta)$ where $\alpha =$
+#!     `PrimitiveRoot(Field)` and $\beta =$ `Root` (or `fail` for large
+#!     fields $|F| &gt; 2^{20}$ with $\beta \ne \alpha$);
+#!   - `FormatIndex` in `{0, 1, 2}`: `0` (`AdditiveInt`) interprets `str`
+#!     modulo $p$ in the prime subfield; `1` (`PowerInt`) returns
+#!     `Root^ival` for $\mathrm{ival} \ge 0$ and `Zero(Field)` for `-1`
+#!     (rejecting $\mathrm{ival} &lt; -1$); `2` (`VectorInt`) returns
+#!     `(ival mod p) * One(Field)` for $m = 1$ or negative integers,
+#!     `ival * One(Field)` for $0 \le \mathrm{ival} &lt; p$, and decodes
+#!     base-$p$ digits into $\sum_{j=0}^{m-1} a_j \beta^j$ for
+#!     $p \le \mathrm{ival} &lt; |F|$ (rejecting $\mathrm{ival} \ge |F|$);
+#!   - `Root`: the root $\beta \in F$ of the header polynomial (or
+#!     `PrimitiveRoot(Field)` by default).
 #! * `FileName`, `LineNo`: the name and line number of the input file, used
 #!   to report errors.
 #!

@@ -17,10 +17,13 @@ quantum codes is introduced and implemented via provided import/export
 routines (`ReadMTXE` and `WriteMTXE`).  Exported files use the well
 established MaTrix market eXchange (MTX) Coordinate format developed
 at NIST, designed for full backward compatibility so they are readable
-by any software package that supports MTX.  For import, `ReadMTXE`
-accepts all compatible NIST MatrixMarket variants (`coordinate` and
-`array` formats; `integer`, `pattern`, and `complex` fields; and
-`general`, `symmetric`, `skew-symmetric`, and `hermitian` symmetries).
+by any software package that supports MTX.  Both prime fields and
+extension fields GF($p^m$) are supported via `VectorInt` (default for
+extension fields), `PowerInt`, and `AdditiveInt` integer encodings.
+For import, `ReadMTXE` accepts all compatible NIST MatrixMarket
+variants (`coordinate` and `array` formats; `integer`, `pattern`, and
+`complex` fields; and `general`, `symmetric`, `skew-symmetric`, and
+`hermitian` symmetries).
 
 ## Requirements
 The package `QDistRnd` requires the `GUAVA` package at runtime; `GAPDoc`
@@ -81,13 +84,3 @@ in the package directory.
    
 2. Write sample read/write routines for `MTXE` files in `Mathematica`
    and/or `C`.
-
-3. If there is need (or interest), add routines for the alternate
-   integer format to represent elements from extension fields, where
-   polynomials over a prime field `GF(p)` will be encoded as `p`-ary
-   integers.  The only apparent advantage would be a unification with
-   the currently used format for prime field elements using the
-   equivalence with `Z(p)`.  On the other hand, it would not improve
-   readability: the corresponding decimal integers would be as
-   difficult to interpret as the currently used integer powers of a
-   primitive field element.
