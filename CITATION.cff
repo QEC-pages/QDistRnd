@@ -9,8 +9,8 @@ authors:
   - family-names: Kozin
     given-names: "Valerii K."
 title: "QDistRnd: Calculate the distance of a q-ary quantum stabilizer code"
-version: v0.9.6
-date-released: 2026-12-14
+version: v0.10.0
+date-released: 2026-12-17
 repository-code: "https://github.com/QEC-pages/QDistRnd"
 url: "https://QEC-pages.github.io/QDistRnd/"
 keywords:

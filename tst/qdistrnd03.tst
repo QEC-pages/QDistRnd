@@ -10,7 +10,7 @@
 #
 gap> START_TEST("qdistrnd03.tst");
 
-# doc/_Chapter_FileFormat.xml:385-392
+# doc/_Chapter_FileFormat.xml:370-377
 gap>         filedir:=DirectoriesPackageLibrary("QDistRnd","matrices");;
 gap>     lis:=ReadMTXE(Filename(filedir,"n5k1A.mtx"), 1);;
 gap>     Print("field ",lis[1],"\n");
@@ -18,7 +18,7 @@ field GF(7)
 gap>     dist:=DistRandStab(lis[3],100,0 : field:=lis[1]);
 3
 
-# doc/_Chapter_FileFormat.xml:407-419
+# doc/_Chapter_FileFormat.xml:390-402
 gap>     lis:=ReadMTXE(Filename(filedir,"n5k1.mtx" ));;
 gap>     Print("field ",lis[1],"\n");
 field GF(2)
