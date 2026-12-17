@@ -137,8 +137,12 @@ end);
 
 InstallGlobalFunction("QDR_ParsePolyStr",
 function(F, str)
-    local func, new_str;
+    local new_str, x, poly, len, pos, sign, start, term, factors,
+          fac, termVal, exp;
 
+    if not IsField(F) then
+        Error("QDR_ParsePolyStr: first argument must be a field, got ", F);
+    fi;
     if not IsString(str) or Length(str) = 0 then
         Error("QDR_ParsePolyStr: polynomial string must be non-empty");
     fi;
@@ -150,31 +154,88 @@ function(F, str)
               "] in polynomial ", str);
     fi;
 
-    func := EvalString(Concatenation("""
-      function(F)
-        local x;
-        x := Indeterminate(F,"x");
-        return """, str, """;
-      end
-      """));
-    return func(F);
+    x := Indeterminate(F, "x");
+    poly := Zero(F) * x ^ 0;
+    len := Length(str);
+    pos := 1;
+    while pos <= len do
+        sign := 1;
+        if str[pos] = '+' then
+            pos := pos + 1;
+        elif str[pos] = '-' then
+            sign := -1;
+            pos := pos + 1;
+        elif pos > 1 then
+            Error("QDR_ParsePolyStr: invalid polynomial syntax in '", str, "'");
+        fi;
+        if pos > len or str[pos] = '+' or str[pos] = '-' then
+            Error("QDR_ParsePolyStr: invalid polynomial syntax in '", str, "'");
+        fi;
+        start := pos;
+        while pos <= len and str[pos] <> '+' and str[pos] <> '-' do
+            pos := pos + 1;
+        od;
+        term := str{[start .. pos - 1]};
+        if term[1] = '*' or term[Length(term)] = '*' then
+            Error("QDR_ParsePolyStr: invalid polynomial syntax in '", str, "'");
+        fi;
+        factors := SplitString(term, "*");
+        termVal := (sign * One(F)) * x ^ 0;
+        for fac in factors do
+            if Length(fac) = 0 then
+                Error("QDR_ParsePolyStr: invalid polynomial syntax in '",
+                      str, "'");
+            elif ForAll(fac, ch -> ch >= '0' and ch <= '9') then
+                termVal := termVal * (Int(fac) * One(F));
+            elif fac = "x" then
+                termVal := termVal * x;
+            elif StartsWith(fac, "x^") and Length(fac) > 2 and
+                 ForAll(fac{[3 .. Length(fac)]}, ch -> ch >= '0' and ch <= '9')
+            then
+                exp := Int(fac{[3 .. Length(fac)]});
+                termVal := termVal * x ^ exp;
+            else
+                Error("QDR_ParsePolyStr: invalid factor '", fac,
+                      "' in polynomial '", str, "'");
+            fi;
+        od;
+        poly := poly + termVal;
+    od;
+    return poly;
 end);
 
 
 InstallGlobalFunction("QDR_FieldHeaderStr",
 function(F)
-    local m, poly, lis, i, j, b, str, out;
+    local optFmt, p, m, Fp, a, poly, lis, i, j, b, str, out;
 
     if not (IsField(F) and IsFinite(F)) then
         Error("QDR_FieldHeaderStr: argument must be a finite field, got ", F);
     fi;
-    m := DegreeFFE(PrimitiveElement(F)); # field GF(p^m)
+    optFmt := ValueOption("format");
+    if optFmt <> fail and
+       not (IsString(optFmt) and
+            optFmt in ["AdditiveInt", "PowerInt", "VectorInt"])
+    then
+        Error("QDR_FieldHeaderStr: invalid option 'format'=", optFmt,
+              " (expected \"AdditiveInt\", \"PowerInt\", or \"VectorInt\")");
+    fi;
+
+    p := Characteristic(F);
+    m := DegreeOverPrimeField(F);
+    Fp := PrimeField(F);
     str := "";
     out := OutputTextString(str, false);
     SetPrintFormattingStatus(out, false);
-    PrintTo(out, "% Field: ", F); # sufficient for a prime field
-    if not IsPrimeField(F) then
-        poly := DefiningPolynomial(F);
+    if m = 1 then
+        PrintTo(out, "% Field: GF(", p, ")");
+    else
+        PrintTo(out, "% Field: GF(", p, "^", m, ")");
+    fi;
+
+    if m > 1 and optFmt <> "AdditiveInt" then
+        a := PrimitiveRoot(F);
+        poly := MinimalPolynomial(Fp, a);
         lis := CoefficientsOfUnivariatePolynomial(poly);
         PrintTo(out, " PrimitiveP(x): ");
         for i in [0 .. m] do
@@ -211,464 +272,683 @@ function(F)
             fi;
         od;
     fi;
+
+    if optFmt <> fail then
+        PrintTo(out, " Format: ", optFmt);
+    fi;
     CloseStream(out);
 
     return str;
 end);
 
 
-InstallGlobalFunction("QDR_ProcessFieldHeader",
-function(recs, optF)
-    local m, F, Fp, poly, ic, is, a;
+(function()
+    local isHeaderKeywordToken, isFieldHeaderLine;
 
-    if Length(recs) > 2 and Length(recs[1]) > 0 and recs[1][1] = '%' and
-       recs[2] = "Field:"
-    then
-        F := QDR_ParseFieldStr(recs[3]);
-        if not (IsField(F) and IsFinite(F)) then
-            Error("invalid input file field '", recs[3], "' given\n");
+    isHeaderKeywordToken := function(t)
+        return IsString(t) and
+               (StartsWith(t, "Field:") or StartsWith(t, "Format:") or
+                StartsWith(t, "PrimitiveP(x)") or
+                StartsWith(t, "IrreducibleP(x)") or
+                StartsWith(t, "Poly(x)"));
+    end;
+
+    isFieldHeaderLine := function(toks)
+        if not IsList(toks) or Length(toks) < 2 or not IsString(toks[1]) or
+           Length(toks[1]) = 0 or toks[1][1] <> '%'
+        then
+            return false;
         fi;
-    fi;
+        return isHeaderKeywordToken(toks[2]);
+    end;
 
-    # compare with the field option
-    if optF <> fail then
-        if not (IsField(optF) and IsFinite(optF)) then
-            Error("invalid option 'field'=", optF, "\n");
-        else
-            if IsBound(F) then
-                if F <> optF then
-                    Error("field mismatch: file='", F, "' given='", optF, "'\n");
+    InstallGlobalFunction("QDR_ProcessFieldHeader",
+    function(recs, optF)
+        local validFmts, i, tok, fileF, fileFmtStr, polyKey, polyStr,
+              F, p, m, Fp, optFmt, fmtStr, fmtIdx, a, poly, roots, beta,
+              convDeg;
+
+        validFmts := ["AdditiveInt", "PowerInt", "VectorInt"];
+
+        if isFieldHeaderLine(recs) then
+            i := 2;
+            while i <= Length(recs) do
+                tok := recs[i];
+                if StartsWith(tok, "Field:") then
+                    if tok <> "Field:" then
+                        Error("QDR_ProcessFieldHeader: missing space after colon in '",
+                              tok, "'\n");
+                    fi;
+                    if IsBound(fileF) then
+                        Error("QDR_ProcessFieldHeader: duplicate 'Field:' entry\n");
+                    fi;
+                    if i = Length(recs) or isHeaderKeywordToken(recs[i + 1]) then
+                        Error("QDR_ProcessFieldHeader: missing value after 'Field:'\n");
+                    fi;
+                    fileF := QDR_ParseFieldStr(recs[i + 1]);
+                    if not (IsField(fileF) and IsFinite(fileF)) then
+                        Error("invalid input file field '", recs[i + 1], "' given\n");
+                    fi;
+                    i := i + 2;
+                elif StartsWith(tok, "Format:") then
+                    if tok <> "Format:" then
+                        Error("QDR_ProcessFieldHeader: missing space after colon in '",
+                              tok, "'\n");
+                    fi;
+                    if IsBound(fileFmtStr) then
+                        Error("QDR_ProcessFieldHeader: duplicate 'Format:' entry\n");
+                    fi;
+                    if i = Length(recs) or isHeaderKeywordToken(recs[i + 1]) then
+                        Error("QDR_ProcessFieldHeader: missing value after 'Format:'\n");
+                    fi;
+                    fileFmtStr := recs[i + 1];
+                    i := i + 2;
+                elif StartsWith(tok, "PrimitiveP(x)") or
+                     StartsWith(tok, "IrreducibleP(x)") or
+                     StartsWith(tok, "Poly(x)")
+                then
+                    if not (tok in ["PrimitiveP(x):", "IrreducibleP(x):",
+                                    "Poly(x):"])
+                    then
+                        Error("QDR_ProcessFieldHeader: invalid polynomial keyword '",
+                              tok, "' (must end with ':' followed by space)\n");
+                    fi;
+                    if IsBound(polyKey) then
+                        Error("QDR_ProcessFieldHeader: duplicate polynomial entry '",
+                              tok, "' (already saw '", polyKey, "')\n");
+                    fi;
+                    if i = Length(recs) or isHeaderKeywordToken(recs[i + 1]) then
+                        Error("QDR_ProcessFieldHeader: missing polynomial after '",
+                              tok, "'\n");
+                    fi;
+                    polyKey := tok;
+                    polyStr := recs[i + 1];
+                    i := i + 2;
+                else
+                    i := i + 1;
                 fi;
+            od;
+        fi;
+
+        # Compare file field with the field option
+        if optF <> fail then
+            if not (IsField(optF) and IsFinite(optF)) then
+                Error("invalid option 'field'=", optF, "\n");
+            fi;
+            if IsBound(fileF) then
+                if fileF <> optF then
+                    Error("field mismatch: file='", fileF, "' given='", optF, "'\n");
+                fi;
+                F := fileF;
             else
                 F := optF;
             fi;
-        fi;
-    elif not IsBound(F) then
-        F := GF(2);
-    fi;
-
-    # check if a PrimitiveP is specified (only if the field is not prime).
-    if IsPrimeField(F) then
-        return [F, 1, 0]; # field, degree=1, format="AdditiveInt"
-    fi;
-    ic := 1;
-    is := 1; # set default conversion degree
-    if Length(recs) > 3 then # analyze primitive polynomial
-        if StartsWith(recs[4], "PrimitiveP(x)") then
-            if Length(recs) = 4 then
-                Error("Polynomial must be separated by space(s) ", recs[4], "\n");
-            fi;
-            if not EndsWith(recs[4], "):") then
-                Error("Invalid entry ", recs[4], "\n");
-            fi;
-
-            poly := QDR_ParsePolyStr(recs[5]);
-
-            if not IsUnivariatePolynomial(poly) then
-                Error("Univariate polynomial expected ", recs[5], "\n");
-            fi;
-            Fp := PrimeField(F);
-            poly := poly * One(Fp);
-            if not IsPrimitivePolynomial(Fp, poly) then
-                Error("Polynomial ", recs[5], " must be primitive in ", Fp, "\n");
-            fi;
-            m := DegreeFFE(PrimitiveElement(F));
-            if not DegreeOfLaurentPolynomial(poly) = m then
-                Error("Polynomial degree ", recs[5], " should be ", m, "\n");
-            fi;
-            a := PrimitiveRoot(F);
-            for ic in [1 .. Size(F) - 2] do
-                if Value(poly, a ^ ic) = Zero(Fp) then
-                    break; # guaranteed to terminate since `poly` is primitive
-                fi;
-            od;
-            is := 1 / ic mod (Size(F) - 1);
-            Unbind(poly);
-        fi;
-    fi;
-
-    # todo: process `format` here
-    return [F, is, 2]; # field, degree, format="PowerInt"
-end);
-
-
-InstallGlobalFunction("QDR_ProcEntry",
-function(str, fmt, FileName, LineNo)
-    local ival, fval;
-
-    if not IsString(str) or Length(str) = 0 then
-        Error(FileName, ":", LineNo, ": Invalid entry '", str,
-              "', expected an integer");
-    fi;
-    ival := Int(str);
-    if ival = fail then
-        Error(FileName, ":", LineNo, ": Invalid entry '", str,
-              "', expected an integer");
-    fi;
-    if fmt[3] = 0 then
-        fval := ival * One(fmt[1]);
-    elif fmt[3] = 1 then
-        if ival = -1 then
-            fval := Zero(fmt[1]);
+        elif IsBound(fileF) then
+            F := fileF;
         else
-            fval := PrimitiveElement(fmt[1]) ^ ival;
+            F := GF(2);
         fi;
-    else
-        Error("FormatIndex=", fmt[3], " value not supported\n");
-    fi;
-    return fval ^ fmt[2];
-end);
 
+        p := Characteristic(F);
+        m := DegreeOverPrimeField(F);
+        Fp := PrimeField(F);
 
-InstallGlobalFunction("ReadMTXE",
-function(StrPath, opt...)
-    local infile, input, data, header, mtxFmt, mtxField, mtxSym, pair,
-          line2, iCommentStart, iComment, nextToks, fmt, F,
-          dimLineIdx, dimToks, rowsG, colsFile, colsG, nnz,
-          entries, toks, G, G1, i,
-          parseMtxBanner, parsePairOption, setEntry,
-          readCoordEntries, readArrayEntries;
-
-    parseMtxBanner := function(line)
-        local b, obj, f, fld, sym;
-
-        b := SplitString(line, "", " \t");
-        if Length(b) <> 5 or b[1] <> "%%MatrixMarket" then
-            Error("ReadMTXE: invalid MatrixMarket banner");
+        # Resolve format option vs file Format: header
+        if IsBound(fileFmtStr) and not (fileFmtStr in validFmts) then
+            Error("QDR_ProcessFieldHeader: invalid file format '", fileFmtStr,
+                  "' (expected \"AdditiveInt\", \"PowerInt\", or \"VectorInt\")\n");
         fi;
-        obj := LowercaseString(b[2]);
-        f := LowercaseString(b[3]);
-        fld := LowercaseString(b[4]);
-        sym := LowercaseString(b[5]);
-        if obj <> "matrix" then
-            Error("ReadMTXE: unsupported object '", b[2],
-                  "' (only 'matrix' is supported)");
-        fi;
-        if not (f in ["coordinate", "array"]) then
-            Error("ReadMTXE: unsupported format '", b[3],
-                  "' (expected 'coordinate' or 'array')");
-        fi;
-        if not (fld in ["integer", "pattern", "complex"]) then
-            Error("ReadMTXE: unsupported field '", b[4],
-                  "' (only integer, pattern, complex)");
-        fi;
-        if not (sym in ["general", "symmetric", "skew-symmetric", "hermitian"]) then
-            Error("ReadMTXE: unsupported symmetry '", b[5], "'");
-        fi;
-        if f = "array" and fld = "pattern" then
-            Error("ReadMTXE: 'array' format cannot have 'pattern' field");
-        fi;
-        if fld = "pattern" and (sym = "skew-symmetric" or sym = "hermitian") then
-            Error("ReadMTXE: 'pattern' field cannot have '", sym, "' symmetry");
-        fi;
-        if sym = "hermitian" and fld <> "complex" then
-            Error("ReadMTXE: 'hermitian' symmetry requires 'complex' field");
-        fi;
-        return [f, fld, sym];
-    end;
-
-    parsePairOption := function(optArgs, fld)
-        local p;
-
-        if Length(optArgs) > 1 then
-            Error("ReadMTXE: too many arguments");
-        elif Length(optArgs) = 1 then
-            if not IsInt(optArgs[1]) then
-                Error("ReadMTXE: pair must be an integer, got ", optArgs[1]);
+        optFmt := ValueOption("format");
+        if optFmt <> fail then
+            if not (IsString(optFmt) and optFmt in validFmts) then
+                Error("QDR_ProcessFieldHeader: invalid option 'format'=", optFmt,
+                      " (expected \"AdditiveInt\", \"PowerInt\", or \"VectorInt\")\n");
             fi;
-            p := optArgs[1];
-            if fld = "complex" then
-                if p <> 3 then
-                    Error("ReadMTXE: complex matrix must have pair=3, not ", p);
-                fi;
-            elif not (p in [0, 1, 2]) then
-                Error("ReadMTXE: ", fld, " matrix must have 0<=pair<=2, not ", p);
+            if IsBound(fileFmtStr) and fileFmtStr <> optFmt then
+                Error("QDR_ProcessFieldHeader: format mismatch: file='",
+                      fileFmtStr, "' given='", optFmt, "'\n");
             fi;
-            return p;
+            fmtStr := optFmt;
+        elif IsBound(fileFmtStr) then
+            fmtStr := fileFmtStr;
+        elif m = 1 then
+            fmtStr := "AdditiveInt";
         else
-            if fld = "complex" then
-                return 3;
-            else
-                return 0;
-            fi;
+            fmtStr := "VectorInt";
         fi;
-    end;
 
-    setEntry := function(r, c, val, lineNo)
-        if not IsInt(r) or not IsInt(c) or r < 1 or r > rowsG or
-           c < 1 or c > colsFile
+        if fmtStr = "AdditiveInt" then
+            fmtIdx := 0;
+        elif fmtStr = "PowerInt" then
+            fmtIdx := 1;
+        else
+            fmtIdx := 2;
+        fi;
+
+        a := PrimitiveRoot(F);
+        if m = 1 then
+            # Polynomial specification (if any) is silently ignored for prime fields
+            return [F, 1, fmtIdx, a];
+        fi;
+
+        if not IsBound(polyKey) then
+            return [F, 1, fmtIdx, a];
+        fi;
+
+        poly := QDR_ParsePolyStr(Fp, polyStr);
+        if not (IsPolynomial(poly) and IsUnivariatePolynomial(poly)) or
+           DegreeOfLaurentPolynomial(poly) <> m
         then
-            Error("ReadMTXE: line ", lineNo, ": index (", r, ",", c,
-                  ") out of range for ", rowsG, "x", colsFile);
+            Error("QDR_ProcessFieldHeader: polynomial ", polyStr,
+                  " must have degree ", m, " over ", Fp, "\n");
         fi;
-        if (mtxSym = "symmetric" or mtxSym = "hermitian") and r < c then
-            Error("ReadMTXE: line ", lineNo, ": ", mtxSym,
-                  " entry (", r, ",", c, ") must satisfy row >= col");
-        elif mtxSym = "skew-symmetric" and r <= c then
-            Error("ReadMTXE: line ", lineNo, ": skew-symmetric entry (",
-                  r, ",", c, ") must satisfy row > col");
+        if LeadingCoefficient(poly) <> One(Fp) then
+            Error("QDR_ProcessFieldHeader: polynomial ", polyStr,
+                  " must be monic over ", Fp, "\n");
         fi;
-
-        if pair <> 3 then
-            G[r, c] := val;
-            if mtxSym = "symmetric" and r <> c then
-                G[c, r] := val;
-            elif mtxSym = "skew-symmetric" then
-                G[c, r] := -val;
+        if polyKey = "PrimitiveP(x):" then
+            if not IsPrimitivePolynomial(Fp, poly) then
+                Error("QDR_ProcessFieldHeader: polynomial ", polyStr,
+                      " must be primitive over ", Fp, "\n");
             fi;
         else
-            if mtxSym = "hermitian" and r = c and val[2] <> Zero(F) then
-                Error("ReadMTXE: line ", lineNo, ": hermitian diagonal (",
-                      r, ",", c, ") must have zero imag part");
+            if not IsIrreducibleRingElement(PolynomialRing(Fp), poly) then
+                Error("QDR_ProcessFieldHeader: polynomial ", polyStr,
+                      " must be irreducible over ", Fp, "\n");
             fi;
-            G[r, 2 * c - 1] := val[1];
-            G[r, 2 * c] := val[2];
-            if mtxSym = "symmetric" and r <> c then
-                G[c, 2 * r - 1] := val[1];
-                G[c, 2 * r] := val[2];
-            elif mtxSym = "skew-symmetric" then
-                G[c, 2 * r - 1] := -val[1];
-                G[c, 2 * r] := -val[2];
-            elif mtxSym = "hermitian" and r <> c then
-                G[c, 2 * r - 1] := val[1];
-                G[c, 2 * r] := -val[2];
+            if fmtIdx = 1 then
+                Error("QDR_ProcessFieldHeader: PowerInt format requires ",
+                      "'PrimitiveP(x):' with a primitive polynomial, not '",
+                      polyKey, "'\n");
             fi;
         fi;
-    end;
 
-    readCoordEntries := function()
-        local expectedToks, k, lineNo, t, r, c, val;
-
-        if Length(entries) <> nnz then
-            Error("ReadMTXE: declared ", nnz, " entries but found ",
-                  Length(entries));
-        fi;
-        if mtxField = "pattern" then
-            expectedToks := 2;
-        elif mtxField = "integer" then
-            expectedToks := 3;
+        if Value(poly, a) = Zero(F) then
+            beta := a;
+            convDeg := 1;
         else
-            expectedToks := 4;
-        fi;
-        for k in [1 .. Length(entries)] do
-            lineNo := entries[k][1];
-            t := entries[k][2];
-            if Length(t) <> expectedToks then
-                Error("ReadMTXE: line ", lineNo, ": expected ", expectedToks,
-                      " tokens for ", mtxField, " entry, got ", Length(t));
+            roots := RootsOfUPol(F, poly);
+            beta := roots[1];
+            if Size(F) <= 1048576 then
+                convDeg := LogFFE(beta * One(a), a);
+            else
+                convDeg := fail;
             fi;
-            r := Int(t[1]);
-            c := Int(t[2]);
-            if r = fail or c = fail then
-                Error("ReadMTXE: line ", lineNo,
-                      ": invalid coordinate indices '", t[1], " ", t[2], "'");
+        fi;
+
+        return [F, convDeg, fmtIdx, beta];
+    end);
+
+
+    InstallGlobalFunction("QDR_ProcEntry",
+    function(str, fmt, FileName, LineNo)
+        local ival, F, fmtIdx, p, m, beta, rem, fval, bpow, digit;
+
+        if not IsString(str) or Length(str) = 0 then
+            Error(FileName, ":", LineNo, ": Invalid entry '", str,
+                  "', expected an integer");
+        fi;
+        ival := Int(str);
+        if ival = fail then
+            Error(FileName, ":", LineNo, ": Invalid entry '", str,
+                  "', expected an integer");
+        fi;
+
+        F := fmt[1];
+        fmtIdx := fmt[3];
+        p := Characteristic(F);
+        m := DegreeOverPrimeField(F);
+
+        if fmtIdx = 0 then
+            return (ival mod p) * One(F);
+        elif fmtIdx = 1 then
+            if ival = -1 then
+                return Zero(F);
+            elif ival >= 0 then
+                if Length(fmt) >= 4 then
+                    beta := fmt[4];
+                else
+                    beta := PrimitiveRoot(F) ^ fmt[2];
+                fi;
+                return beta ^ ival;
+            else
+                Error(FileName, ":", LineNo, ": Invalid PowerInt exponent ",
+                      ival, " (expected >= -1)");
+            fi;
+        elif fmtIdx = 2 then
+            if m = 1 or ival < 0 then
+                return (ival mod p) * One(F);
+            elif ival < p then
+                return ival * One(F);
+            elif ival < Size(F) then
+                if Length(fmt) >= 4 then
+                    beta := fmt[4];
+                else
+                    beta := PrimitiveRoot(F) ^ fmt[2];
+                fi;
+                rem := ival;
+                fval := Zero(F);
+                bpow := One(F);
+                while rem > 0 do
+                    digit := rem mod p;
+                    if digit <> 0 then
+                        fval := fval + digit * bpow;
+                    fi;
+                    rem := QuoInt(rem, p);
+                    if rem > 0 then
+                        bpow := bpow * beta;
+                    fi;
+                od;
+                return fval;
+            else
+                Error(FileName, ":", LineNo, ": VectorInt value ", ival,
+                      " out of range for ", F);
+            fi;
+        else
+            Error("FormatIndex=", fmtIdx, " value not supported\n");
+        fi;
+    end);
+
+
+    InstallGlobalFunction("ReadMTXE",
+    function(StrPath, opt...)
+        local infile, input, data, header, mtxFmt, mtxField, mtxSym, pair,
+              line2, iCommentStart, iComment, nextToks, fmt, F, hasExplicitFmt,
+              dimLineIdx, dimToks, rowsG, colsFile, colsG, nnz,
+              entries, toks, G, G1, i,
+              parseMtxBanner, parsePairOption, setEntry,
+              readCoordEntries, readArrayEntries;
+
+        parseMtxBanner := function(line)
+            local b, obj, f, fld, sym;
+
+            b := SplitString(line, "", " \t");
+            if Length(b) <> 5 or b[1] <> "%%MatrixMarket" then
+                Error("ReadMTXE: invalid MatrixMarket banner");
+            fi;
+            obj := LowercaseString(b[2]);
+            f := LowercaseString(b[3]);
+            fld := LowercaseString(b[4]);
+            sym := LowercaseString(b[5]);
+            if obj <> "matrix" then
+                Error("ReadMTXE: unsupported object '", b[2],
+                      "' (only 'matrix' is supported)");
+            fi;
+            if not (f in ["coordinate", "array"]) then
+                Error("ReadMTXE: unsupported format '", b[3],
+                      "' (expected 'coordinate' or 'array')");
+            fi;
+            if not (fld in ["integer", "pattern", "complex"]) then
+                Error("ReadMTXE: unsupported field '", b[4],
+                      "' (only integer, pattern, complex)");
+            fi;
+            if not (sym in ["general", "symmetric", "skew-symmetric",
+                            "hermitian"])
+            then
+                Error("ReadMTXE: unsupported symmetry '", b[5], "'");
+            fi;
+            if f = "array" and fld = "pattern" then
+                Error("ReadMTXE: 'array' format cannot have 'pattern' field");
+            fi;
+            if fld = "pattern" and (sym = "skew-symmetric" or sym = "hermitian") then
+                Error("ReadMTXE: 'pattern' field cannot have '", sym,
+                      "' symmetry");
+            fi;
+            if sym = "hermitian" and fld <> "complex" then
+                Error("ReadMTXE: 'hermitian' symmetry requires 'complex' field");
+            fi;
+            return [f, fld, sym];
+        end;
+
+        parsePairOption := function(optArgs, fld)
+            local p;
+
+            if Length(optArgs) > 1 then
+                Error("ReadMTXE: too many arguments");
+            elif Length(optArgs) = 1 then
+                if not IsInt(optArgs[1]) then
+                    Error("ReadMTXE: pair must be an integer, got ", optArgs[1]);
+                fi;
+                p := optArgs[1];
+                if fld = "complex" then
+                    if p <> 3 then
+                        Error("ReadMTXE: complex matrix must have pair=3, not ", p);
+                    fi;
+                elif not (p in [0, 1, 2]) then
+                    Error("ReadMTXE: ", fld, " matrix must have 0<=pair<=2, not ", p);
+                fi;
+                return p;
+            else
+                if fld = "complex" then
+                    return 3;
+                else
+                    return 0;
+                fi;
+            fi;
+        end;
+
+        setEntry := function(r, c, val, lineNo)
+            if not IsInt(r) or not IsInt(c) or r < 1 or r > rowsG or
+               c < 1 or c > colsFile
+            then
+                Error("ReadMTXE: line ", lineNo, ": index (", r, ",", c,
+                      ") out of range for ", rowsG, "x", colsFile);
+            fi;
+            if (mtxSym = "symmetric" or mtxSym = "hermitian") and r < c then
+                Error("ReadMTXE: line ", lineNo, ": ", mtxSym,
+                      " entry (", r, ",", c, ") must satisfy row >= col");
+            elif mtxSym = "skew-symmetric" and r <= c then
+                Error("ReadMTXE: line ", lineNo, ": skew-symmetric entry (",
+                      r, ",", c, ") must satisfy row > col");
+            fi;
+
+            if pair <> 3 then
+                G[r, c] := G[r, c] + val;
+                if mtxSym = "symmetric" and r <> c then
+                    G[c, r] := G[c, r] + val;
+                elif mtxSym = "skew-symmetric" then
+                    G[c, r] := G[c, r] - val;
+                fi;
+            else
+                if mtxSym = "hermitian" and r = c and val[2] <> Zero(F) then
+                    Error("ReadMTXE: line ", lineNo, ": hermitian diagonal (",
+                          r, ",", c, ") must have zero imag part");
+                fi;
+                G[r, 2 * c - 1] := G[r, 2 * c - 1] + val[1];
+                G[r, 2 * c] := G[r, 2 * c] + val[2];
+                if mtxSym = "symmetric" and r <> c then
+                    G[c, 2 * r - 1] := G[c, 2 * r - 1] + val[1];
+                    G[c, 2 * r] := G[c, 2 * r] + val[2];
+                elif mtxSym = "skew-symmetric" then
+                    G[c, 2 * r - 1] := G[c, 2 * r - 1] - val[1];
+                    G[c, 2 * r] := G[c, 2 * r] - val[2];
+                elif mtxSym = "hermitian" and r <> c then
+                    G[c, 2 * r - 1] := G[c, 2 * r - 1] + val[1];
+                    G[c, 2 * r] := G[c, 2 * r] - val[2];
+                fi;
+            fi;
+        end;
+
+        readCoordEntries := function()
+            local expectedToks, k, lineNo, t, r, c, val,
+                  seen, dups, dupList, ncancel, pos;
+
+            if Length(entries) <> nnz then
+                Error("ReadMTXE: declared ", nnz, " entries but found ",
+                      Length(entries));
             fi;
             if mtxField = "pattern" then
-                val := One(F);
+                expectedToks := 2;
             elif mtxField = "integer" then
-                val := QDR_ProcEntry(t[3], fmt, StrPath, lineNo);
+                expectedToks := 3;
             else
-                val := [QDR_ProcEntry(t[3], fmt, StrPath, lineNo),
-                        QDR_ProcEntry(t[4], fmt, StrPath, lineNo)];
+                expectedToks := 4;
             fi;
-            setEntry(r, c, val, lineNo);
-        od;
-    end;
-
-    readArrayEntries := function()
-        local expectedCount, expectedToks, idx, c, rStart, r, lineNo, t, val;
-
-        if mtxSym = "general" then
-            expectedCount := rowsG * colsFile;
-        elif mtxSym = "skew-symmetric" then
-            expectedCount := rowsG * (rowsG - 1) / 2;
-        else
-            expectedCount := rowsG * (rowsG + 1) / 2;
-        fi;
-        if Length(entries) <> expectedCount then
-            Error("ReadMTXE: expected ", expectedCount, " array entries, got ",
-                  Length(entries));
-        fi;
-        if mtxField = "complex" then
-            expectedToks := 2;
-        else
-            expectedToks := 1;
-        fi;
-        idx := 0;
-        for c in [1 .. colsFile] do
-            if mtxSym = "general" then
-                rStart := 1;
-            elif mtxSym = "skew-symmetric" then
-                rStart := c + 1;
-            else
-                rStart := c;
-            fi;
-            for r in [rStart .. rowsG] do
-                idx := idx + 1;
-                lineNo := entries[idx][1];
-                t := entries[idx][2];
+            seen := List([1 .. rowsG], x -> []);
+            dups := List([1 .. rowsG], x -> []);
+            dupList := [];
+            for k in [1 .. Length(entries)] do
+                lineNo := entries[k][1];
+                t := entries[k][2];
                 if Length(t) <> expectedToks then
                     Error("ReadMTXE: line ", lineNo, ": expected ", expectedToks,
-                          " token(s) for ", mtxField, " array entry, got ",
-                          Length(t));
+                          " tokens for ", mtxField, " entry, got ", Length(t));
                 fi;
-                if mtxField = "complex" then
-                    val := [QDR_ProcEntry(t[1], fmt, StrPath, lineNo),
-                            QDR_ProcEntry(t[2], fmt, StrPath, lineNo)];
+                r := Int(t[1]);
+                c := Int(t[2]);
+                if r = fail or c = fail then
+                    Error("ReadMTXE: line ", lineNo,
+                          ": invalid coordinate indices '", t[1], " ", t[2], "'");
+                fi;
+                if mtxField = "pattern" then
+                    val := One(F);
+                elif mtxField = "integer" then
+                    val := QDR_ProcEntry(t[3], fmt, StrPath, lineNo);
                 else
-                    val := QDR_ProcEntry(t[1], fmt, StrPath, lineNo);
+                    val := [QDR_ProcEntry(t[3], fmt, StrPath, lineNo),
+                            QDR_ProcEntry(t[4], fmt, StrPath, lineNo)];
                 fi;
                 setEntry(r, c, val, lineNo);
+                if not (c in seen[r]) then
+                    AddSet(seen[r], c);
+                elif not (c in dups[r]) then
+                    AddSet(dups[r], c);
+                    Add(dupList, [r, c]);
+                fi;
             od;
-        od;
-    end;
+            if Length(dupList) > 0 then
+                ncancel := 0;
+                for pos in dupList do
+                    if pair <> 3 then
+                        if G[pos[1], pos[2]] = Zero(F) then
+                            ncancel := ncancel + 1;
+                        fi;
+                    else
+                        if G[pos[1], 2 * pos[2] - 1] = Zero(F) and
+                           G[pos[1], 2 * pos[2]] = Zero(F)
+                        then
+                            ncancel := ncancel + 1;
+                        fi;
+                    fi;
+                od;
+                Info(InfoWarning, 1,
+                     "ReadMTXE: ", Length(dupList),
+                     " position(s) in '", StrPath,
+                     "' have duplicate entries (first: row ", dupList[1][1],
+                     ", col ", dupList[1][2],
+                     ", 1-based): values summed in ", F,
+                     " (", ncancel, " position(s) became zero)");
+            fi;
+        end;
 
-    if not IsString(StrPath) then
-        Error("ReadMTXE: file path must be a string");
-    fi;
-    infile := InputTextFile(StrPath);
-    if infile = fail then
-        Error("ReadMTXE: cannot open file '", StrPath, "'");
-    fi;
-    input := ReadAll(infile);
-    CloseStream(infile);
-    if input = fail or Length(input) = 0 then
-        Error("ReadMTXE: input file is empty");
-    fi;
+        readArrayEntries := function()
+            local expectedCount, expectedToks, idx, c, rStart, r, lineNo, t, val;
 
-    RemoveCharacters(input, "\r");
-    data := SplitString(input, "\n");
-    if Length(data) < 2 then
-        Error("ReadMTXE: input file is incomplete");
-    fi;
+            if mtxSym = "general" then
+                expectedCount := rowsG * colsFile;
+            elif mtxSym = "skew-symmetric" then
+                expectedCount := rowsG * (rowsG - 1) / 2;
+            else
+                expectedCount := rowsG * (rowsG + 1) / 2;
+            fi;
+            if Length(entries) <> expectedCount then
+                Error("ReadMTXE: expected ", expectedCount, " array entries, got ",
+                      Length(entries));
+            fi;
+            if mtxField = "complex" then
+                expectedToks := 2;
+            else
+                expectedToks := 1;
+            fi;
+            idx := 0;
+            for c in [1 .. colsFile] do
+                if mtxSym = "general" then
+                    rStart := 1;
+                elif mtxSym = "skew-symmetric" then
+                    rStart := c + 1;
+                else
+                    rStart := c;
+                fi;
+                for r in [rStart .. rowsG] do
+                    idx := idx + 1;
+                    lineNo := entries[idx][1];
+                    t := entries[idx][2];
+                    if Length(t) <> expectedToks then
+                        Error("ReadMTXE: line ", lineNo, ": expected ", expectedToks,
+                              " token(s) for ", mtxField, " array entry, got ",
+                              Length(t));
+                    fi;
+                    if mtxField = "complex" then
+                        val := [QDR_ProcEntry(t[1], fmt, StrPath, lineNo),
+                                QDR_ProcEntry(t[2], fmt, StrPath, lineNo)];
+                    else
+                        val := QDR_ProcEntry(t[1], fmt, StrPath, lineNo);
+                    fi;
+                    setEntry(r, c, val, lineNo);
+                od;
+            od;
+        end;
 
-    header := parseMtxBanner(data[1]);
-    mtxFmt := header[1];
-    mtxField := header[2];
-    mtxSym := header[3];
-    pair := parsePairOption(opt, mtxField);
+        if not IsString(StrPath) then
+            Error("ReadMTXE: file path must be a string");
+        fi;
+        infile := InputTextFile(StrPath);
+        if infile = fail then
+            Error("ReadMTXE: cannot open file '", StrPath, "'");
+        fi;
+        input := ReadAll(infile);
+        CloseStream(infile);
+        if input = fail or Length(input) = 0 then
+            Error("ReadMTXE: input file is empty");
+        fi;
 
-    # Process optional `% Field:` header on line 2
-    line2 := SplitString(data[2], "", " \t");
-    if Length(line2) > 2 and Length(line2[1]) > 0 and line2[1][1] = '%' and
-       line2[2] = "Field:"
-    then
-        iCommentStart := 3;
-    else
-        iCommentStart := 2;
-    fi;
-    fmt := QDR_ProcessFieldHeader(line2, ValueOption("field"));
-    F := fmt[1];
+        RemoveCharacters(input, "\r");
+        data := SplitString(input, "\n");
+        if Length(data) < 2 then
+            Error("ReadMTXE: input file is incomplete");
+        fi;
 
-    # Scan comment section (including blank lines before dimension line)
-    iComment := iCommentStart - 1;
-    while iComment < Length(data) do
-        nextToks := SplitString(data[iComment + 1], "", " \t");
-        if Length(nextToks) = 0 then
-            iComment := iComment + 1;
-            data[iComment] := "%"; # suppress empty comment lines
-        elif nextToks[1][1] = '%' then
-            iComment := iComment + 1;
+        header := parseMtxBanner(data[1]);
+        mtxFmt := header[1];
+        mtxField := header[2];
+        mtxSym := header[3];
+        pair := parsePairOption(opt, mtxField);
+
+        # Process optional field/polynomial/format header on line 2
+        line2 := SplitString(data[2], "", " \t");
+        if isFieldHeaderLine(line2) then
+            iCommentStart := 3;
         else
-            break;
+            iCommentStart := 2;
         fi;
-    od;
-    if iComment >= Length(data) then
-        Error("ReadMTXE: input file is missing matrix dimension line");
-    fi;
+        fmt := QDR_ProcessFieldHeader(line2, ValueOption("field"));
+        F := fmt[1];
 
-    # Parse matrix dimension line
-    dimLineIdx := iComment + 1;
-    dimToks := SplitString(data[dimLineIdx], "", " \t");
-    if mtxFmt = "coordinate" then
-        if Length(dimToks) <> 3 then
-            Error("ReadMTXE: line ", dimLineIdx,
-                  ": expected 'rows cols nnz' dimension line");
+        # Scan comment section (including blank lines before dimension line)
+        iComment := iCommentStart - 1;
+        while iComment < Length(data) do
+            nextToks := SplitString(data[iComment + 1], "", " \t");
+            if Length(nextToks) = 0 then
+                iComment := iComment + 1;
+                data[iComment] := "%"; # suppress empty comment lines
+            elif nextToks[1][1] = '%' then
+                iComment := iComment + 1;
+            else
+                break;
+            fi;
+        od;
+        if iComment >= Length(data) then
+            Error("ReadMTXE: input file is missing matrix dimension line");
         fi;
-        rowsG := Int(dimToks[1]);
-        colsFile := Int(dimToks[2]);
-        nnz := Int(dimToks[3]);
-        if not IsInt(rowsG) or rowsG < 0 or not IsInt(colsFile) or
-           colsFile < 0 or not IsInt(nnz) or nnz < 0
+
+        # Warn if an extension-field file looks like a legacy PowerInt file
+        hasExplicitFmt := ValueOption("format") <> fail or
+                          (iCommentStart = 3 and "Format:" in line2);
+        if not IsPrimeField(F) and not hasExplicitFmt and
+           ForAny([iCommentStart .. iComment],
+                  idx -> PositionSublist(data[idx], "Powers of GF(") <> fail)
         then
-            Error("ReadMTXE: line ", dimLineIdx,
-                  ": dimensions and nnz must be non-negative integers");
+            Info(InfoWarning, 1,
+                 "ReadMTXE: '", StrPath, "' looks like a legacy PowerInt file ",
+                 "('Powers of GF(' comment without 'Format:'); reading with ",
+                 "default VectorInt. Pass ': format := \"PowerInt\"' or add ",
+                 "'Format: PowerInt' if PowerInt was intended");
         fi;
-    else
-        if Length(dimToks) <> 2 then
-            Error("ReadMTXE: line ", dimLineIdx,
-                  ": expected 'rows cols' dimension line for array format");
+
+        # Parse matrix dimension line
+        dimLineIdx := iComment + 1;
+        dimToks := SplitString(data[dimLineIdx], "", " \t");
+        if mtxFmt = "coordinate" then
+            if Length(dimToks) <> 3 then
+                Error("ReadMTXE: line ", dimLineIdx,
+                      ": expected 'rows cols nnz' dimension line");
+            fi;
+            rowsG := Int(dimToks[1]);
+            colsFile := Int(dimToks[2]);
+            nnz := Int(dimToks[3]);
+            if not IsInt(rowsG) or rowsG < 0 or not IsInt(colsFile) or
+               colsFile < 0 or not IsInt(nnz) or nnz < 0
+            then
+                Error("ReadMTXE: line ", dimLineIdx,
+                      ": dimensions and nnz must be non-negative integers");
+            fi;
+        else
+            if Length(dimToks) <> 2 then
+                Error("ReadMTXE: line ", dimLineIdx,
+                      ": expected 'rows cols' dimension line for array format");
+            fi;
+            rowsG := Int(dimToks[1]);
+            colsFile := Int(dimToks[2]);
+            if not IsInt(rowsG) or rowsG < 0 or not IsInt(colsFile) or colsFile < 0 then
+                Error("ReadMTXE: line ", dimLineIdx,
+                      ": matrix dimensions must be non-negative integers");
+            fi;
         fi;
-        rowsG := Int(dimToks[1]);
-        colsFile := Int(dimToks[2]);
-        if not IsInt(rowsG) or rowsG < 0 or not IsInt(colsFile) or colsFile < 0 then
-            Error("ReadMTXE: line ", dimLineIdx,
-                  ": matrix dimensions must be non-negative integers");
+
+        if mtxSym <> "general" and rowsG <> colsFile then
+            Error("ReadMTXE: ", mtxSym, " matrix must be square (got ",
+                  rowsG, "x", colsFile, ")");
         fi;
-    fi;
-
-    if mtxSym <> "general" and rowsG <> colsFile then
-        Error("ReadMTXE: ", mtxSym, " matrix must be square (got ",
-              rowsG, "x", colsFile, ")");
-    fi;
-    if pair in [1, 2] and not IsEvenInt(colsFile) then
-        Error("ReadMTXE: pair=", pair,
-              " requires an even number of columns, got ", colsFile);
-    fi;
-    if pair = 3 then
-        colsG := 2 * colsFile;
-    else
-        colsG := colsFile;
-    fi;
-
-    # Collect non-blank data lines
-    entries := [];
-    for i in [dimLineIdx + 1 .. Length(data)] do
-        toks := SplitString(data[i], "", " \t");
-        if Length(toks) = 0 then
-            continue;
+        if pair in [1, 2] and not IsEvenInt(colsFile) then
+            Error("ReadMTXE: pair=", pair,
+                  " requires an even number of columns, got ", colsFile);
         fi;
-        if toks[1][1] = '%' then
-            Error("ReadMTXE: line ", i,
-                  ": unexpected comment line inside matrix data");
+        if pair = 3 then
+            colsG := 2 * colsFile;
+        else
+            colsG := colsFile;
         fi;
-        Add(entries, [i, toks]);
-    od;
 
-    if rowsG = 0 or colsG = 0 then
-        G := [];
-    else
-        G := NullMat(rowsG, colsG, F);
-    fi;
+        # Collect non-blank data lines
+        entries := [];
+        for i in [dimLineIdx + 1 .. Length(data)] do
+            toks := SplitString(data[i], "", " \t");
+            if Length(toks) = 0 then
+                continue;
+            fi;
+            if toks[1][1] = '%' then
+                Error("ReadMTXE: line ", i,
+                      ": unexpected comment line inside matrix data");
+            fi;
+            Add(entries, [i, toks]);
+        od;
 
-    if mtxFmt = "coordinate" then
-        readCoordEntries();
-    else
-        readArrayEntries();
-    fi;
-
-    if pair = 2 then
-        if G <> [] then
-            G1 := TransposedMatMutable(G);
+        if rowsG = 0 or colsG = 0 then
             G := [];
-            for i in [1 .. colsG / 2] do
-                Add(G, G1[i]);
-                Add(G, G1[i + colsG / 2]);
-            od;
-            G := TransposedMatMutable(G);
+        else
+            G := NullMat(rowsG, colsG, F);
         fi;
-        pair := 1;
-    elif pair = 3 then
-        pair := 1;
-    fi;
-    return [F, pair, G, data{[iCommentStart .. iComment]}];
-end);
+
+        if mtxFmt = "coordinate" then
+            readCoordEntries();
+        else
+            readArrayEntries();
+        fi;
+
+        if pair = 2 then
+            if G <> [] then
+                G1 := TransposedMatMutable(G);
+                G := [];
+                for i in [1 .. colsG / 2] do
+                    Add(G, G1[i]);
+                    Add(G, G1[i + colsG / 2]);
+                od;
+                G := TransposedMatMutable(G);
+            fi;
+            pair := 1;
+        elif pair = 3 then
+            pair := 1;
+        fi;
+        return [F, pair, G, data{[iCommentStart .. iComment]}];
+    end);
+end)();
 
 
 InstallGlobalFunction("WriteMTXE",
 function(StrPath, pair, G, comment...)
-    local optF, F, dims, rows, cols, nonzero, i, row, pos, filename, out,
-          mtxType, primEl;
+    local optF, optFmt, F, p, m, Fp, allInPrimeField, fmtName,
+          dims, rows, cols, nonzero, i, row, pos, filename, hdrLine, out,
+          mtxType, primEl, vecBasis, encodeEntry;
 
     if not IsString(StrPath) then
         Error("WriteMTXE: file path must be a string");
@@ -707,6 +987,16 @@ function(StrPath, pair, G, comment...)
         fi;
     od;
 
+    # Validate format option if provided
+    optFmt := ValueOption("format");
+    if optFmt <> fail and
+       not (IsString(optFmt) and
+            optFmt in ["AdditiveInt", "PowerInt", "VectorInt"])
+    then
+        Error("WriteMTXE: invalid option 'format'=", optFmt,
+              " (expected \"AdditiveInt\", \"PowerInt\", or \"VectorInt\")");
+    fi;
+
     # Resolve field option or infer from G
     optF := ValueOption("field");
     if optF <> fail then
@@ -733,6 +1023,60 @@ function(StrPath, pair, G, comment...)
         fi;
     fi;
 
+    if not IsFFE(G[1][1]) then
+        G := G * One(F);
+    fi;
+
+    p := Characteristic(F);
+    m := DegreeOverPrimeField(F);
+    Fp := PrimeField(F);
+    allInPrimeField := (m = 1) or ForAll(G, r -> ForAll(r, x -> x in Fp));
+
+    if optFmt <> fail then
+        fmtName := optFmt;
+        if fmtName = "AdditiveInt" and m > 1 and not allInPrimeField then
+            Error("WriteMTXE: format 'AdditiveInt' requires all entries in ", Fp);
+        fi;
+    elif m = 1 or allInPrimeField then
+        fmtName := "AdditiveInt";
+    else
+        fmtName := "VectorInt";
+    fi;
+
+    if fmtName = "PowerInt" or (fmtName = "VectorInt" and m > 1) then
+        primEl := PrimitiveRoot(F);
+    fi;
+    if fmtName = "VectorInt" and m > 1 then
+        vecBasis := Basis(AsVectorSpace(Fp, F),
+                          List([0 .. m - 1], j -> primEl ^ j));
+    fi;
+
+    encodeEntry := function(x)
+        local coeffs, val, pow, j;
+
+        if fmtName = "AdditiveInt" or (fmtName = "VectorInt" and m = 1) then
+            return IntFFE(x);
+        elif fmtName = "PowerInt" then
+            if x = Zero(F) then
+                return -1;
+            else
+                return LogFFE(x * One(primEl), primEl);
+            fi;
+        else # VectorInt with m > 1
+            if x = Zero(F) then
+                return 0;
+            fi;
+            coeffs := Coefficients(vecBasis, x);
+            val := 0;
+            pow := 1;
+            for j in [1 .. m] do
+                val := val + IntFFE(coeffs[j]) * pow;
+                pow := pow * p;
+            od;
+            return val;
+        fi;
+    end;
+
     # Count non-zero entries according to `pair`
     nonzero := 0;
     if pair = 3 then
@@ -758,6 +1102,19 @@ function(StrPath, pair, G, comment...)
         mtxType := "integer";
     fi;
 
+    # Construct optional line-2 header before opening the output stream
+    if optF <> fail or m > 1 then
+        if m > 1 or optFmt <> fail then
+            hdrLine := QDR_FieldHeaderStr(F : format := fmtName);
+        else
+            hdrLine := QDR_FieldHeaderStr(F);
+        fi;
+    elif optFmt <> fail then
+        hdrLine := Concatenation("% Format: ", fmtName);
+    else
+        hdrLine := fail;
+    fi;
+
     out := OutputTextFile(filename, false);
     if out = fail then
         Error("WriteMTXE: cannot open file '", filename, "' for writing\n");
@@ -765,8 +1122,8 @@ function(StrPath, pair, G, comment...)
     SetPrintFormattingStatus(out, false);
 
     PrintTo(out, "%%MatrixMarket matrix coordinate ", mtxType, " general\n");
-    if optF <> fail then
-        PrintTo(out, QDR_FieldHeaderStr(F), "\n");
+    if hdrLine <> fail then
+        PrintTo(out, hdrLine, "\n");
     fi;
 
     for i in [1 .. Length(comment)] do
@@ -776,77 +1133,53 @@ function(StrPath, pair, G, comment...)
             PrintTo(out, comment[i], "\n");
         fi;
     od;
-    if IsPrime(Size(F)) then
-        PrintTo(out, "% Values Z(", Size(F), ") are given\n");
-    else
+    if fmtName = "AdditiveInt" then
+        if m = 1 then
+            PrintTo(out, "% Values Z(", p, ") are given\n");
+        else
+            PrintTo(out, "% Values Z(", p, ") in GF(", p, "^", m, ") are given\n");
+        fi;
+    elif fmtName = "PowerInt" then
         PrintTo(out, "% Powers of GF(", Size(F),
                 ") primitive element and -1 for Zero are given\n");
+    else
+        if m = 1 then
+            PrintTo(out, "% Values Z(", p, ") are given\n");
+        else
+            PrintTo(out, "% Base-", p, " polynomial integers for GF(", p, "^", m,
+                    ") are given\n");
+        fi;
     fi;
 
     if pair < 3 then
         PrintTo(out, rows, " ", cols, " ", nonzero, "\n");
-        if IsPrime(Size(F)) then
-            for i in [1 .. rows] do
-                row := G[i];
-                pos := PositionNonZero(row, 0);
-                while pos <= cols do
-                    PrintTo(out, i, " ", pos, " ", Int(row[pos]), "\n");
-                    pos := PositionNonZero(row, pos);
-                od;
+        for i in [1 .. rows] do
+            row := G[i];
+            pos := PositionNonZero(row, 0);
+            while pos <= cols do
+                PrintTo(out, i, " ", pos, " ", encodeEntry(row[pos]), "\n");
+                pos := PositionNonZero(row, pos);
             od;
-        else
-            primEl := PrimitiveElement(F);
-            for i in [1 .. rows] do
-                row := G[i];
-                pos := PositionNonZero(row, 0);
-                while pos <= cols do
-                    PrintTo(out, i, " ", pos, " ", LogFFE(row[pos], primEl), "\n");
-                    pos := PositionNonZero(row, pos);
-                od;
-            od;
-        fi;
+        od;
     else # pair = 3
         PrintTo(out, rows, " ", cols / 2, " ", nonzero, "\n");
-        if IsPrime(Size(F)) then
-            for i in [1 .. rows] do
-                row := G[i];
-                pos := PositionNonZero(row, 0);
-                while pos <= cols do
-                    if IsEvenInt(pos) then
-                        PrintTo(out, i, " ", pos / 2, " ", 0, " ",
-                                Int(row[pos]), "\n");
-                        pos := PositionNonZero(row, pos);
-                    else
-                        PrintTo(out, i, " ", (pos + 1) / 2, " ", Int(row[pos]),
-                                " ", Int(row[pos + 1]), "\n");
-                        pos := PositionNonZero(row, pos + 1);
-                    fi;
-                od;
+        for i in [1 .. rows] do
+            row := G[i];
+            pos := PositionNonZero(row, 0);
+            while pos <= cols do
+                if IsEvenInt(pos) then
+                    PrintTo(out, i, " ", pos / 2, " ",
+                            encodeEntry(Zero(F)), " ",
+                            encodeEntry(row[pos]), "\n");
+                    pos := PositionNonZero(row, pos);
+                else
+                    PrintTo(out, i, " ", (pos + 1) / 2, " ",
+                            encodeEntry(row[pos]), " ",
+                            encodeEntry(row[pos + 1]), "\n");
+                    pos := PositionNonZero(row, pos + 1);
+                fi;
             od;
-        else
-            primEl := PrimitiveElement(F);
-            for i in [1 .. rows] do
-                row := G[i];
-                pos := PositionNonZero(row, 0);
-                while pos <= cols do
-                    if IsEvenInt(pos) then
-                        PrintTo(out, i, " ", pos / 2, " ", -1, " ",
-                                LogFFE(row[pos], primEl), "\n");
-                        pos := PositionNonZero(row, pos);
-                    else
-                        if row[pos + 1] = Zero(F) then
-                            PrintTo(out, i, " ", (pos + 1) / 2, " ",
-                                    LogFFE(row[pos], primEl), " ", -1, "\n");
-                        else
-                            PrintTo(out, i, " ", (pos + 1) / 2, " ",
-                                    LogFFE(row[pos], primEl), " ",
-                                    LogFFE(row[pos + 1], primEl), "\n");
-                        fi;
-                        pos := PositionNonZero(row, pos + 1);
-                    fi;
-                od;
-            od;
-        fi;
+        od;
     fi;
 
     CloseStream(out);

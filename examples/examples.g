@@ -117,6 +117,40 @@ DistRandCSS(GX,GZ,100,1,2:field:=GF(2));
 #! 8
 #! @EndLog
 
+#! @Section Extension-field MTXE round-trips
+
+#! Extension-field matrices can be exported and re-imported in the default
+#! `VectorInt` format or with an explicit `: format := "PowerInt"` option.
+#! Here we construct the `[[5,1,3]]_8` cyclic stabilizer code over
+#! $\mathop{\rm GF}(8)$, round-trip it in both formats, round-trip a
+#! $\mathop{\rm GF}(25)$ matrix in `VectorInt`, and verify non-Conway
+#! primitive polynomial header handling over $\mathop{\rm GF}(2^5)$:
+#! @BeginExample
+F:=GF(8);; a:=PrimitiveRoot(F);;
+x:=Indeterminate(F,"x");;
+poly:=x^6+a^4*x^5+a^4*x^3+One(F);;
+G:=QDR_DoCirc(poly,5,10,F);;
+fnVec:=Filename(DirectoryTemporary(),"n5_gf8_vec.mtx");;
+fnPow:=Filename(DirectoryTemporary(),"n5_gf8_pow.mtx");;
+WriteMTXE(fnVec,3,G,"[[5,1,3]]_8 in VectorInt" : field:=F);;
+WriteMTXE(fnPow,3,G,"[[5,1,3]]_8 in PowerInt" : field:=F,format:="PowerInt");;
+rVec:=ReadMTXE(fnVec);; rPow:=ReadMTXE(fnPow);;
+[rVec[1]=F, rVec[3]=G, rPow[3]=G];
+#! [ true, true, true ]
+DistRandStab(rVec[3],100,0,2 : field:=rVec[1]);
+#! 3
+F25:=GF(25);; b:=PrimitiveRoot(F25);;
+M25:=[[One(F25),b,b^2],[Zero(F25),b^5,-One(F25)]];;
+fn25:=Filename(DirectoryTemporary(),"gf25_vec.mtx");;
+WriteMTXE(fn25,0,M25 : field:=F25);;
+ReadMTXE(fn25)[3]=M25;
+#! true
+hdr:=QDR_ProcessFieldHeader(
+  ["%","Field:","GF(2^5)","PrimitiveP(x):","x^5+x^4+x^3+x^2+1"],fail);;
+[hdr[1], Value(QDR_ParsePolyStr(GF(2),"x^5+x^4+x^3+x^2+1"),hdr[4])=Zero(hdr[1])];
+#! [ GF(2^5), true ]
+#! @EndExample
+
 #! @Section Randomly generated cyclic codes
 
 #! As a final and hopefully somewhat useful example, the file 

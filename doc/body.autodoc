@@ -9,6 +9,7 @@ package.  For more information see Chapter <Ref Chap="Chapter_AllFunctions"/>
 
 @Section The 5-qubit code
 @Section Hyperbolic codes from a file
+@Section Extension-field MTXE round-trips
 @Section Randomly generated cyclic codes
 
 
@@ -407,32 +408,42 @@ $q$ is a power of a prime, $q=p^m$.
   is, an irreducible polynomial with coefficients in the corresponding
   prime field $\mathop{\rm GF}(p)$, with the property that the smallest integer $n$
   such that $f(x)$ divides $x^n-1$ is $n=p^m-1$.  Alternatively, field
-  elements can be represented as $p$-ary polynomials modulo the chosen
-  primitive polynomial $f(x)$.
+  elements can be represented as $p$-ary polynomials modulo a chosen
+  monic irreducible polynomial $f(x)$ of degree $m$ over
+  $\mathop{\rm GF}(p)$ (which must be primitive when representing
+  elements as powers of a primitive root, `PowerInt`).
 
-  Either definition requires that the primitive polynomial be
+  Either representation requires that the defining polynomial $f(x)$ be
   specified.  By default, GAP uses Conway polynomials to represent
   field elements.  For details, as well as a large collection of
   Conway polynomials, please see the web page maintained by Frank
   Lübeck <Cite Key="ConwayPol-2022"/>.
 
 In the actual file format, three different and mutually exclusive
-storage options for elements of an extension field can be used.
+storage options for elements of an extension field are supported:
 
-* First, assuming all elements needed are actually in the
-  corresponding prime field $\mathop{\rm GF}(p)$, the integer values (mod $p$)
-  directly correspond to the values of field elements.  This is the
-  case, e.g., with $0,\pm1$ matrices which obey the orthogonality
-  condition already over integers, and retain orthogonality over
-  Z$(q)$ with any $q$ (what is more relevant here, the same matrix
-  would work with any prime field).  (**this is currently not implemented**)
-* Second option, and the only option currently implemented for
-  extension fields, is to store the powers of the primitive element
-  for each non-zero element in the field, and $-1$ for zero.
-* Third option, is to take the coefficients of $p$-ary polynomial
-  $a_0+a_1x+a_2x^2+\ldots +a_{m-1}x^{m-1}$ as
-  digits of a $p$-ary integer $(a_{m-1}a_{m-2}\ldots a_1 a_0)_p$.
-  (**this is currently not implemented**)
+* `AdditiveInt`: assuming all elements needed lie in the corresponding
+  prime subfield $\mathop{\rm GF}(p)$, integer values (mod $p$) directly
+  correspond to field elements.  This is the case, e.g., with $0,\pm 1$
+  matrices which obey the orthogonality condition already over integers
+  and retain orthogonality over Z$(q)$ with any $q$ (the same matrix
+  works with any prime field).  When exporting an extension-field matrix
+  whose entries all lie in $\mathop{\rm GF}(p)$ and no `format` option is
+  given, `WriteMTXE` selects `AdditiveInt` automatically and omits the
+  polynomial header.
+* `PowerInt`: non-zero field elements are stored as non-negative integer
+  powers of a primitive element $\beta$ (a root of the primitive
+  polynomial specified by `PrimitiveP(x):`), and $-1$ denotes zero.
+* `VectorInt` (the default for extension fields with $m &gt; 1$): the
+  coefficients of a $p$-ary polynomial
+  $a_0+a_1 x+a_2 x^2+\ldots +a_{m-1} x^{m-1}$ (evaluated at a root
+  $\beta$ of the header polynomial) are encoded as the digits of a
+  base-$p$ integer $(a_{m-1}a_{m-2}\ldots a_1 a_0)_p \in [0, p^m - 1]$.
+  Integers in $[0, p-1]$ represent prime-subfield elements directly, and
+  negative integers are reduced modulo $p$ into $\mathop{\rm GF}(p)$,
+  so `VectorInt` naturally subsumes `AdditiveInt`.  Any monic
+  irreducible degree-$m$ polynomial over $\mathop{\rm GF}(p)$ may be
+  used with `VectorInt`.
         
 @Subsection Matrix storage format
 
@@ -510,69 +521,74 @@ accepts all compatible NIST MatrixMarket variants:
   combinations (`array` with `pattern`, `pattern` with `skew-symmetric`
   or `hermitian`, and `hermitian` with non-`complex`) are rejected.
 
-The second line is optional and specifies the field, the primitive
-polynomial used (in the case of an extension field), and the storage
-format of field elements. 
+The second line is optional and may specify `Field:`, a polynomial
+keyword (`PrimitiveP(x):`, `IrreducibleP(x):`, or `Poly(x):`) in the
+case of an extension field, and `Format:`, in any order:
 
 @InsertCode FieldHeaderA
 
-Here the records should be separated by one or more spaces;
-while `field`, `polynomial`, and `format` **should not contain any spaces.**
-Any additional records in this line will be silently ignored.
+Here the records should be separated by one or more spaces, while
+`field`, `polynomial`, and `format` **should not contain any spaces.**
+Duplicate `Field:`, `Format:`, or polynomial keywords are rejected; any
+additional unrecognized tokens on this line are silently ignored.
 
 The `field` option should specify a valid field, `Z(p)`, `GF(q)`, or
-`GF(p^m)`, where $p$ is a prime and $q>1$ is a power of a prime $p$.
+`GF(p^m)`, where $p$ is a prime and $q &gt; 1$ is a power of a prime $p$.
 
-The `polynomial` should be a valid expanded monic polynomial with
-integer coefficients, with a single independent variable `x`; it
-should contain no spaces.  An error will be signaled if `polynomial`
-is not a valid primitive polynomial of the `field`.  This argument is
-optional; if not specified, one may assume that the Conway polynomial
-should be used.
+The `polynomial` must be a valid expanded monic degree-$m$ polynomial
+with integer coefficients in the single independent variable `x`, with
+no spaces.  With `PrimitiveP(x):`, an error is signaled if `polynomial`
+is not a primitive polynomial of degree $m$ over $\mathop{\rm GF}(p)$.
+With `IrreducibleP(x):` or `Poly(x):`, any monic irreducible polynomial
+of degree $m$ over $\mathop{\rm GF}(p)$ is accepted for `VectorInt` and
+`AdditiveInt`, while `PowerInt` strictly requires `PrimitiveP(x):`.
+This record is optional; if omitted, the minimal polynomial of
+`PrimitiveRoot(F)` (typically the Conway polynomial) is used.  For a
+prime field ($m = 1$), any polynomial record is silently ignored.
 
-The optional `format` string should be "AdditiveInt" (the default for
-prime fields), "PowerInt" (**currently** the default for extension
-fields with $m>1$) or "VectorInt".
+The optional `format` string must be `"AdditiveInt"` (the default for
+prime fields), `"VectorInt"` (the default for extension fields with
+$m &gt; 1$), or `"PowerInt"`.
 
-- `AdditiveInt` indicates that values listed
-  are expected to be in the corresponding prime field and should be
-  interpreted as integers mod $p$.
-- `PowerInt` indicates that field elements are
-  represented as integer powers of the primitive element, root of
+- `AdditiveInt` indicates that values listed lie in the corresponding
+  prime subfield $\mathop{\rm GF}(p)$ and are interpreted as integers
+  modulo $p$.
+- `PowerInt` indicates that field elements are represented as
+  non-negative integer powers of the primitive element $\beta$, root of
   the primitive polynomial, or $-1$ for the zero field element.
-- `VectorInt` corresponds to encoding coefficients of a degree-$(m-1)$
-  $p$-ary polynomial representing field elements into a $p$-ary
-  integer.  In this notation, any negative value will be taken mod
-  $p$, thus $-1$ will be interpreted as $p-1$, the additive inverse of
-  the field $1$.
+- `VectorInt` encodes coefficients of a degree-$(m-1)$ $p$-ary
+  polynomial $\sum_{j=0}^{m-1} a_j \beta^j$ into a base-$p$ integer
+  $(a_{m-1}\ldots a_1 a_0)_p \in [0, p^m - 1]$.  Any negative value is
+  taken modulo $p$, so $-1$ is interpreted as $p-1$, the additive
+  inverse of the field $1$.
 
-The primitive polynomial must be written
-explicitly as $x^m+a_{m-1}*x^{m-1}+\ldots+a_1*x+a_0$, where the
-integer coefficients $a_i$ will be interpreted modulo `p`.  **The primitive polynomial
-should not contain any spaces.**  
+The polynomial must be written explicitly as
+$x^m+a_{m-1}*x^{m-1}+\ldots+a_1*x+a_0$, where the integer coefficients
+$a_i$ are interpreted modulo `p`.  **The polynomial should not contain
+any spaces.**
 
 @BeginCode MMXFormatLine2 
-% Field: GF(q) PrimitiveP(x): polynomial
+% Field: GF(q) PrimitiveP(x): polynomial Format: format
 @EndCode 
 @InsertCode MMXFormatLine2 
 
-For example, with $q=5^2$, the Conway polynomial
-$f_{5,2}(x)=x^2-x+2$, and the second line can read 
+For example, with $q=5^2$, the Conway polynomial is
+$f_{5,2}(x)=x^2-x+2$, and the second line can read
 @BeginCode MMXFormatLine2A 
 % Field: GF(25) PrimitiveP(x): x^2-x+2 Format: PowerInt
 @EndCode
 @InsertCode MMXFormatLine2A 
 
-The following is an equivalent form of the
-same polynomial and can also be used 
+The following uses an equivalent form of the same polynomial with the
+default `VectorInt` format:
 @BeginCode MMXFormatLine2B 
-% Field: GF(25) PrimitiveP(x): x^2+4*x+2 
+% Field: GF(25) PrimitiveP(x): x^2+4*x+2
 @EndCode 
 @InsertCode MMXFormatLine2B 
-The field may be left undefined; by default, it is $\mathop{\rm GF}(2)$, or it can
-be specified by hand when reading the matrices. 
-If the primitive polynomial is undefined, it will be assumed that the
-Conway polynomial used internally by `GAP` should be used.
+The field may be left undefined; by default, it is $\mathop{\rm GF}(2)$,
+or it can be specified via the `: field` option when reading.  If the
+polynomial is undefined, the minimal polynomial of `PrimitiveRoot(F)`
+used internally by `GAP` is assumed.
 
 Next follows the comment section, with each line either empty or
 starting with the `%` symbol:
@@ -591,9 +607,12 @@ rows     columns     (number of non-zero elements, coordinate format only)
 
 For `coordinate` format, all stored non-zero entries are listed according
 to `type` (`i j` for `pattern`, three integers for `integer`, or four
-integers for `complex`).  For `array` format, entries are listed one per
-line in column-major order (`element[i,j]` for `integer`, or
-`a[i,j] b[i,j]` for `complex`).
+integers for `complex`).  Duplicate coordinate entries at the same
+$(i, j)$ position are summed in the field $F$ (compatible with
+`dist-m4ri`), and `ReadMTXE` emits an `InfoWarning` reporting the number
+of duplicated positions and how many summed to zero.  For `array`
+format, entries are listed one per line in column-major order
+(`element[i,j]` for `integer`, or `a[i,j] b[i,j]` for `complex`).
 
 * `type=integer` (`coordinate`):
 @BeginCode  MMXFormatLineB
@@ -612,42 +631,51 @@ the original MTX format.
 
 @Subsection Matrix Storage Implementation Details
 
-Neither the `WriteMTXE` nor `ReadMTXE` currently support the `Format:`
-parameter.  Prime field elements are only stored "as is", i.e., as integers
-to be taken modulo `p`, while extension field elements are only stored
-in the `PowerInt` format, i.e., with the power of the primitive
-element specified, or "-1" for zero.
+Both `WriteMTXE` and `ReadMTXE` support all three encoding formats:
+`AdditiveInt`, `PowerInt`, and `VectorInt` (controlled by the `Format:`
+header record and/or the GAP `: format` option).
 
-The function `WriteMTXE` can only save field elements with the
-primitive polynomial used internally by `GAP`, i.e., the Conway
-polynomial.
+When exporting with `WriteMTXE`:
+* For a prime field ($m = 1$), the default format is `AdditiveInt`.
+* For an extension field ($m &gt; 1$), if no `: format` option is given,
+  `WriteMTXE` automatically chooses `AdditiveInt` (omitting
+  `PrimitiveP(x):` from line 2) whenever all matrix entries lie in the
+  prime subfield $\mathop{\rm GF}(p)$, and `VectorInt` otherwise.
+* For `VectorInt` and `PowerInt` over an extension field, `WriteMTXE`
+  encodes entries with respect to $\alpha = \mathrm{PrimitiveRoot}(F)$
+  and writes its minimal polynomial over $\mathop{\rm GF}(p)$ in
+  `PrimitiveP(x):` (ensuring consistency even for tower fields or fields
+  constructed with non-Conway defining polynomials).
 
-The function `ReadMTXE` can read matrix elements specified (in the
-case of an extension field) with any primitive polynomial as specified
-in the file.
-
-Given the field $\mathop{\rm GF}(p^m)$ and the primitive polynomial $p(x)$
-specified in the file, the function `ReadMTXE` first checks that the
-degree of $p(x)$ is indeed $m$ and that it is a primitive polynomial
-in the corresponding prime field $\mathop{\rm GF}(p)$.  If either of these tests
-fail, `ReadMTXE` produces an error.  Otherwise, it will attempt to
-find the conversion coefficient $c$ such that $\alpha^c$ is a root of
-$p(x)$, starting with $c=1$.  When found, the multiplicative inverse
-$s$ such that $sc\equiv 1\bmod (q-1)$ will be used to convert the
-elements being read, i.e., for any matrix element $y$ read, $y^s$ will
-be used instead.
-
-Notice that, unless the Conway polynomial was used (in which case
-$c=s=1$, and the conversion is trivial), this search can be slow for
-large fields, as all integer values in $[1,2,\ldots,q-2]$ will be
-tested sequentially.  To help ensure that the correct polynomial is
-used, it is recommended that orthogonality of matrices be checked.
+When importing with `ReadMTXE`:
+* If no `Format:` header or `: format` option is present, `ReadMTXE`
+  defaults to `AdditiveInt` for prime fields and `VectorInt` for
+  extension fields ($m &gt; 1$).  As a safeguard for legacy files written
+  by earlier versions of &QDistRnd;, if an extension-field file omits
+  `Format:` (and no `: format` option is given) yet contains a comment
+  matching `"Powers of GF("`, `ReadMTXE` emits an `InfoWarning` noting
+  that `VectorInt` is being used and advising `: format := "PowerInt"`
+  or `Format: PowerInt` if `PowerInt` was intended.
+* Given an extension field $F = \mathop{\rm GF}(p^m)$ and a header
+  polynomial $f(x)$, `ReadMTXE` verifies that $f(x)$ is monic of degree
+  $m$ over $\mathop{\rm GF}(p)$ and either primitive (for
+  `PrimitiveP(x):`, required by `PowerInt`) or irreducible (for
+  `IrreducibleP(x):` or `Poly(x):`).  If $f(\alpha) = 0$ where
+  $\alpha = \mathrm{PrimitiveRoot}(F)$, it takes $\beta = \alpha$
+  directly; otherwise it finds a root $\beta \in F$ via
+  `RootsOfUPol(F, f)`.  Each encoded integer $k$ is then decoded as
+  $\beta^k$ (for `PowerInt`, with $-1 \mapsto 0$) or
+  $\sum_{j=0}^{m-1} a_j \beta^j$ where $k = (a_{m-1}\ldots a_0)_p$ (for
+  `VectorInt`), giving a field isomorphism from
+  $\mathop{\rm GF}(p)[x]/(f(x))$ into $F$.  To verify that the intended
+  polynomial and format were used, it is good practice to check
+  orthogonality of the resulting matrices.
 
 
 @Section Example MTXE files
 
-In this section we give three sample MTXE files storing the stabilizer generator
-matrix of 5-qubit codes.
+In this section we give four sample MTXE files storing the stabilizer
+generator matrix of 5-qudit codes.
 
 First, matrix (with one redundant linearly-dependent row) stored with
 `type=integer` and `pair=1` (intercalated columns
@@ -743,11 +771,12 @@ to use the default binary field].
 #! 3
 @EndExample
 
-Finally, the following is an example of a five-qudit code over
-$\mathop{\rm GF}(2^3)$ constructed by the script `examples/cyclic.g`.
+Next is an example of a five-qudit code over $\mathop{\rm GF}(2^3)$
+constructed by the script `examples/cyclic.g`, stored in `PowerInt`
+format:
 @BeginCode SampleFileC
 %%MatrixMarket matrix coordinate complex general
-% Field: GF(2^3) PrimitiveP(x): x^3+x+1
+% Field: GF(2^3) PrimitiveP(x): x^3+x+1 Format: PowerInt
 % code [[5,1,3]]_8
 % cyclic w=4 x^6+Z(2^3)^4*x^5+Z(2^3)^4*x^3+Z(2)^0
 % Powers of GF(8) primitive element and -1 for Zero are given
@@ -774,4 +803,38 @@ $\mathop{\rm GF}(2^3)$ constructed by the script `examples/cyclic.g`.
 5 5 0 -1
 @EndCode
 @InsertCode SampleFileC
+
+Finally, here is the same $[[5,1,3]]_8$ code stored in the default
+`VectorInt` format (since $\alpha^3 = \alpha + 1$ over
+$\mathop{\rm GF}(2)$, we have $1 = (001)_2 = 1$ and
+$\alpha^4 = \alpha^2 + \alpha = (110)_2 = 6$):
+@BeginCode SampleFileD
+%%MatrixMarket matrix coordinate complex general
+% Field: GF(2^3) PrimitiveP(x): x^3+x+1 Format: VectorInt
+% code [[5,1,3]]_8
+% cyclic w=4 x^6+Z(2^3)^4*x^5+Z(2^3)^4*x^3+Z(2)^0
+% Base-2 polynomial integers for GF(2^3) are given
+5 5 20
+1 1 1 0
+1 2 0 6
+1 3 0 6
+1 4 1 0
+2 2 1 0
+2 3 0 6
+2 4 0 6
+2 5 1 0
+3 1 1 0
+3 3 1 0
+3 4 0 6
+3 5 0 6
+4 1 0 6
+4 2 1 0
+4 4 1 0
+4 5 0 6
+5 1 0 6
+5 2 0 6
+5 3 1 0
+5 5 1 0
+@EndCode
+@InsertCode SampleFileD
 

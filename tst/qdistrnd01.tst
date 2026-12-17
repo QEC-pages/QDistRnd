@@ -47,5 +47,30 @@ gap> GZ:=lisZ[3];;
 gap> DistRandCSS(GX,GZ,100,1,2:field:=GF(2));
 5
 
+# doc/_Chapter_Examples.xml:152-176
+gap> F:=GF(8);; a:=PrimitiveRoot(F);;
+gap> x:=Indeterminate(F,"x");;
+gap> poly:=x^6+a^4*x^5+a^4*x^3+One(F);;
+gap> G:=QDR_DoCirc(poly,5,10,F);;
+gap> fnVec:=Filename(DirectoryTemporary(),"n5_gf8_vec.mtx");;
+gap> fnPow:=Filename(DirectoryTemporary(),"n5_gf8_pow.mtx");;
+gap> WriteMTXE(fnVec,3,G,"[[5,1,3]]_8 in VectorInt" : field:=F);;
+gap> WriteMTXE(fnPow,3,G,"[[5,1,3]]_8 in PowerInt" : field:=F,format:="PowerInt");;
+gap> rVec:=ReadMTXE(fnVec);; rPow:=ReadMTXE(fnPow);;
+gap> [rVec[1]=F, rVec[3]=G, rPow[3]=G];
+[ true, true, true ]
+gap> DistRandStab(rVec[3],100,0,2 : field:=rVec[1]);
+3
+gap> F25:=GF(25);; b:=PrimitiveRoot(F25);;
+gap> M25:=[[One(F25),b,b^2],[Zero(F25),b^5,-One(F25)]];;
+gap> fn25:=Filename(DirectoryTemporary(),"gf25_vec.mtx");;
+gap> WriteMTXE(fn25,0,M25 : field:=F25);;
+gap> ReadMTXE(fn25)[3]=M25;
+true
+gap> hdr:=QDR_ProcessFieldHeader(
+>   ["%","Field:","GF(2^5)","PrimitiveP(x):","x^5+x^4+x^3+x^2+1"],fail);;
+gap> [hdr[1], Value(QDR_ParsePolyStr(GF(2),"x^5+x^4+x^3+x^2+1"),hdr[4])=Zero(hdr[1])];
+[ GF(2^5), true ]
+
 #
 gap> STOP_TEST("qdistrnd01.tst", 1);
