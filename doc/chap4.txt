@@ -7,77 +7,102 @@
   [1X4.1-1 DistRandCSS[101X
   
   [33X[1;0Y[29X[2XDistRandCSS[102X( [3XHX[103X, [3XHZ[103X, [3Xnum[103X, [3Xmindist[103X[, [3Xdebug[103X][3X:[103X [3Xfield[103X [3X:=[103X [3XGF(2)[103X, [3Xmaxav[103X [3X:=[103X [3Xfail[103X ) [32X function[133X
-  [6XReturns:[106X  [33X[0;10YAn upper bound on the CSS distance [23Xd_Z[123X[133X
+  [6XReturns:[106X  [33X[0;10YAn upper bound on the CSS distance [23Xd_Z[123X (or [10Xinfinity[110X if [23Xk \le 0[123X)[133X
   
-  [33X[0;0YComputes  an  upper  bound  on  the  distance  [23Xd_Z[123X  of  the  [23Xq[123X-ary code with
+  [33X[0;0YComputes  an  upper  bound  on  the  distance [23Xd_Z[123X of the [23Xq[123X-ary CSS code with
   stabilizer  generator  matrices  [23XH_X[123X,  [23XH_Z[123X  whose  rows  are  assumed  to be
-  orthogonal ([13Xorthogonality is not verified[113X). Details of the input parameters[133X
+  orthogonal  ([13Xorthogonality  is  not  verified[113X unless the 1st bit of [10Xdebug[110X is
+  set). Details of the input parameters:[133X
   
-  [30X    [33X[0;6Y[10XHX[110X, [10XHZ[110X: the input matrices with elements in the Galois [10Xfield[110X [23XF[123X[133X
+  [30X    [33X[0;6Y[10XHX[110X,  [10XHZ[110X:  the  input  matrices with elements in the Galois [10Xfield[110X [23XF[123X (at
+        least one must be non-empty; both must have the same number of columns
+        [23Xn[123X if non-empty).[133X
   
-  [30X    [33X[0;6Y[10Xnum[110X: number of information sets to construct (should be large)[133X
+  [30X    [33X[0;6Y[10Xnum[110X:  non-negative  integer  number  of  information sets to construct
+        (should be large).[133X
   
-  [30X    [33X[0;6Y[10Xmindist[110X  - the algorithm stops when distance equal or below [10Xmindist[110X is
-        found  and  returns the result with negative sign. Set [10Xmindist[110X to 0 if
-        you want the actual distance.[133X
+  [30X    [33X[0;6Y[10Xmindist[110X:  the  algorithm stops when distance equal to or below [10Xmindist[110X
+        is found and returns the result with a negative sign. Set [10Xmindist[110X to 0
+        if you want the actual distance.[133X
   
-  [30X    [33X[0;6Y[10Xdebug[110X: optional integer argument containing debug bitmap (default: [10X0[110X)[133X
+  [30X    [33X[0;6Y[10Xdebug[110X:  optional non-negative integer argument containing debug bitmap
+        (default: [10X0[110X):[133X
   
-        [30X    [33X[0;12Y1 (0s bit set) : print 1st of the vectors found[133X
+        [30X    [33X[0;12Y1 (0th bit set): print 1st of the vectors found and code summary[133X
   
-        [30X    [33X[0;12Y2  (1st  bit  set)  : check orthogonality of matrices and of the
-              final vector[133X
+        [30X    [33X[0;12Y2  (1st  bit  set): check orthogonality of input matrices and of
+              each candidate codeword of weight [23X\le[123X current bound[133X
   
-        [30X    [33X[0;12Y4 (2nd bit set) : show occasional progress update[133X
+        [30X    [33X[0;12Y4 (2nd bit set): show occasional progress update[133X
   
-        [30X    [33X[0;12Y8  (3rd  bit  set)  : maintain cw count and estimate the success
-              probability[133X
+        [30X    [33X[0;12Y8  (3rd  bit  set):  maintain  codeword  count  and estimate the
+              success probability[133X
   
-  [30X    [33X[0;6Y[10Xfield[110X (Options stack): Galois field, default: [23X\mathop{\rm GF}(2)[123X.[133X
-  
-  [30X    [33X[0;6Y[10Xmaxav[110X  (Options stack): if set, terminate when [23X\langle n\rangle[123X>[10Xmaxav[110X,
-        see  Section  [14X3.3[114X.  Not  set  by  default.  See  Section  [14X3.1[114X  for the
-        description of the algorithm.[133X
-  
-  [1X4.1-2 DistRandStab[101X
-  
-  [33X[1;0Y[29X[2XDistRandStab[102X( [3XG[103X, [3Xnum[103X, [3Xmindist[103X[, [3Xdebug[103X][3X:[103X [3Xfield[103X [3X:=[103X [3XGF(2)[103X, [3Xmaxav[103X [3X:=[103X [3Xfail[103X ) [32X function[133X
-  [6XReturns:[106X  [33X[0;10YAn upper bound on the code distance [23Xd[123X[133X
-  
-  [33X[0;0YComputes  an  upper  bound on the distance [23Xd[123X of the [23XF[123X-linear stabilizer code
-  with  generator matrix [23XG[123X whose rows are assumed to be symplectic-orthogonal,
-  see Section [14X3.1-5[114X ([13Xorthogonality is not verified[113X).[133X
-  
-  [33X[0;0YDetails of the input parameters:[133X
-  
-  [30X    [33X[0;6Y[10XG[110X:  the  input  matrix  with  elements  in  the Galois [10Xfield[110X [23XF[123X with [23X2n[123X
-        columns  [23X(a_1,b_1,a_2,b_2,\ldots,a_n,b_n)[123X.  The  remaining options are
-        identical to those in the function [10XDistRandCSS[110X [14X4.1[114X.[133X
-  
-  [30X    [33X[0;6Y[10Xnum[110X: number of information sets to construct (should be large)[133X
-  
-  [30X    [33X[0;6Y[10Xmindist[110X  -  the  algorithm  stops  when distance equal or smaller than
-        [10Xmindist[110X is found - set it to 0 if you want the actual distance[133X
-  
-  [30X    [33X[0;6Y[10Xdebug[110X: optional integer argument containing debug bitmap (default: [10X0[110X)[133X
-  
-        [30X    [33X[0;12Y1 (0s bit set) : print 1st of the vectors found[133X
-  
-        [30X    [33X[0;12Y2  (1st  bit  set)  : check orthogonality of matrices and of the
-              final vector[133X
-  
-        [30X    [33X[0;12Y4 (2nd bit set) : show occasional progress update[133X
-  
-        [30X    [33X[0;12Y8  (3rd  bit  set)  : maintain cw count and estimate the success
-              probability[133X
-  
-  [30X    [33X[0;6Y[10Xfield[110X (Options stack): Galois field, default: [23X\mathop{\rm GF}(2)[123X.[133X
+  [30X    [33X[0;6Y[10Xfield[110X  (Options stack): Galois field. If omitted, inferred from [10XHX[110X and
+        [10XHZ[110X   (defaulting  to  [23X\mathop{\rm  GF}(2)[123X  for  binary  matrices).  If
+        specified, all entries of [10XHX[110X and [10XHZ[110X must lie in [10Xfield[110X.[133X
   
   [30X    [33X[0;6Y[10Xmaxav[110X  (Options stack): if set, terminate when [23X\langle n\rangle[123X>[10Xmaxav[110X,
         see Section [14X3.3[114X. Not set by default.[133X
   
+  [33X[0;0YEdge  cases: if [23Xk = n - \mathrm{rank}(H_X) - \mathrm{rank}(H_Z) \le 0[123X, there
+  are no logical operators and [10Xinfinity[110X is returned. If [23X\mathrm{rank}(H_Z) = 0[123X
+  and [23X\mathrm{rank}(H_X) < n[123X, the classical distance of [23X\ker(H_X)[123X is computed.
+  If  [23X\mathrm{rank}(H_X) = 0[123X and [23X\mathrm{rank}(H_Z) < n[123X, the exact distance is
+  [23X1[123X (returns [10X-1[110X if [10Xmindist[110X [23X\ge 1[123X, otherwise [10X1[110X).[133X
   
-  [1X4.1-3 [33X[0;0YExamples[133X[101X
+  [33X[0;0YSee Section [14X3.1[114X for the description of the algorithm.[133X
+  
+  [1X4.1-2 DistRandStab[101X
+  
+  [33X[1;0Y[29X[2XDistRandStab[102X( [3XG[103X, [3Xnum[103X, [3Xmindist[103X[, [3Xdebug[103X][3X:[103X [3Xfield[103X [3X:=[103X [3XGF(2)[103X, [3Xmaxav[103X [3X:=[103X [3Xfail[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10YAn upper bound on the code distance [23Xd[123X (or [10Xinfinity[110X if [23Xk \le 0[123X)[133X
+  
+  [33X[0;0YComputes  an  upper  bound on the distance [23Xd[123X of the [23XF[123X-linear stabilizer code
+  with  generator matrix [23XG[123X whose rows are assumed to be symplectic-orthogonal,
+  see Section [14X3.1-5[114X ([13Xorthogonality is not verified[113X unless the 1st bit of [10Xdebug[110X
+  is set).[133X
+  
+  [33X[0;0YDetails of the input parameters:[133X
+  
+  [30X    [33X[0;6Y[10XG[110X: the non-empty input matrix with elements in the Galois [10Xfield[110X [23XF[123X with
+        [23X2n[123X columns [23X(a_1,b_1,a_2,b_2,\ldots,a_n,b_n)[123X.[133X
+  
+  [33X[0;0YThe  remaining  arguments  and options are identical to those in [10XDistRandCSS[110X
+  ([14X4.1[114X):[133X
+  
+  [30X    [33X[0;6Y[10Xnum[110X:  non-negative  integer  number  of  information sets to construct
+        (should be large).[133X
+  
+  [30X    [33X[0;6Y[10Xmindist[110X:  the  algorithm  stops when distance equal to or smaller than
+        [10Xmindist[110X is found; set it to 0 if you want the actual distance.[133X
+  
+  [30X    [33X[0;6Y[10Xdebug[110X:  optional non-negative integer argument containing debug bitmap
+        (default: [10X0[110X):[133X
+  
+        [30X    [33X[0;12Y1 (0th bit set): print 1st of the vectors found and code summary[133X
+  
+        [30X    [33X[0;12Y2 (1st bit set): check orthogonality of input matrix and of each
+              candidate codeword of weight [23X\le[123X current bound[133X
+  
+        [30X    [33X[0;12Y4 (2nd bit set): show occasional progress update[133X
+  
+        [30X    [33X[0;12Y8  (3rd  bit  set):  maintain  codeword  count  and estimate the
+              success probability[133X
+  
+  [30X    [33X[0;6Y[10Xfield[110X  (Options  stack): Galois field. If omitted, inferred from [10XG[110X via
+        [10XDefaultFieldOfMatrix(G)[110X.  If  specified,  all entries of [10XG[110X must lie in
+        [10Xfield[110X.[133X
+  
+  [30X    [33X[0;6Y[10Xmaxav[110X  (Options stack): if set, terminate when [23X\langle n\rangle[123X>[10Xmaxav[110X,
+        see Section [14X3.3[114X. Not set by default.[133X
+  
+  [33X[0;0YEdge  cases:  if  [23Xk  =  n  -  \mathrm{rank}(G)  \le  0[123X, there are no logical
+  operators  and  [10Xinfinity[110X  is  returned.  If  [23X\mathrm{rank}(G) = 0[123X, the exact
+  distance is [23X1[123X (returns [10X-1[110X if [10Xmindist[110X [23X\ge 1[123X, otherwise [10X1[110X).[133X
+  
+  
+  [1X4.1-3 [33X[0;0YDistance function examples[133X[101X
   
   [33X[0;0YHere  are  a few simple examples illustrating the use of distance functions.
   In  all examples, we use functions [10XDistRandCSS[110X and [10XDistRandStab[110X with [10Xdebug=2[110X
@@ -118,105 +143,146 @@
   
   [1X4.2-1 ReadMTXE[101X
   
-  [33X[1;0Y[29X[2XReadMTXE[102X( [3XFilePath[103X[, [3Xpair[103X][3X:[103X [3Xfield[103X [3X:=[103X [3XGF(2)[103X ) [32X function[133X
+  [33X[1;0Y[29X[2XReadMTXE[102X( [3XFilePath[103X[, [3Xpair[103X][3X:[103X [3Xfield[103X [3X:=[103X [3XGF(2)[103X, [3Xformat[103X [3X:=[103X [3Xfail[103X ) [32X function[133X
   [6XReturns:[106X  [33X[0;10Ya list [[10Xfield[110X, [10Xpair[110X, [10XMatrix[110X, [10Xarray_of_comment_strings[110X][133X
   
-  [33X[0;0YRead  matrix from an MTX file, an extended version of Matrix Market eXchange
-  coordinate  format  supporting  finite Galois fields and two-block matrices [23X
-  (A|B)  [123X  with  columns  [23XA=(a_1, a_2, \ldots , a_n)[123X and [23XB=(b_1, b_2, \ldots ,
-  b_n)[123X, see Chapter [14X5[114X.[133X
+  [33X[0;0YRead  a  matrix  from  an  MTX  or MTXE file, supporting all compatible NIST
+  Matrix  Market  eXchange  formats  as well as the extended format for finite
+  Galois fields and two-block matrices [23X(A|B)[123X with columns [23XA=(a_1, a_2, \ldots,
+  a_n)[123X and [23XB=(b_1, b_2, \ldots, b_n)[123X, see Chapter [14X5[114X.[133X
   
-  [30X    [33X[0;6Y[10XFilePath[110X name of existing file storing the matrix[133X
+  [30X    [33X[0;6Y[10XFilePath[110X: name of an existing file storing the matrix.[133X
   
-  [30X    [33X[0;6Y[10Xpair[110X  (optional  argument):  specifies column ordering; must correlate
-        with the variable [10Xtype[110X in the file[133X
+  [30X    [33X[0;6Y[10Xpair[110X  (optional  integer  argument):  specifies  column ordering; must
+        correlate with the [10Xtype[110X field in the file header:[133X
   
-        [30X    [33X[0;12Y[10Xpair=0[110X   for   regular   single-block   matrices   (e.g.,   CSS)
-              [10Xtype=integer[110X  (if  [10Xpair[110X  not specified, [10Xpair[110X=0 is set by default
-              for [10Xinteger[110X)[133X
+        [30X    [33X[0;12Y[10Xpair=0[110X:   regular   single-block   matrices   (e.g.,  CSS)  with
+              [10Xtype=integer[110X or [10Xpattern[110X (default for non-[10Xcomplex[110X files).[133X
   
-        [30X    [33X[0;12Y[10Xpair=1[110X  intercalated  columns with [10Xtype=integer[110X [23X (a_1, b_1, a_2,
-              b_2,\ldots) [123X[133X
+        [30X    [33X[0;12Y[10Xpair=1[110X:  intercalated  columns [23X(a_1, b_1, a_2, b_2, \ldots)[123X with
+              [10Xtype=integer[110X or [10Xpattern[110X.[133X
   
-        [30X    [33X[0;12Y[10Xpair=2[110X  grouped  columns  with  [10Xtype=integer[110X [23X (a_1, a_2, \ldots,
-              a_n\; b_1, b_2,\ldots, b_n) [123X[133X
+        [30X    [33X[0;12Y[10Xpair=2[110X:  grouped  columns  [23X(a_1,  a_2,  \ldots,  a_n\; b_1, b_2,
+              \ldots, b_n)[123X with [10Xtype=integer[110X or [10Xpattern[110X.[133X
   
-        [30X    [33X[0;12Y[10Xpair=3[110X  this  is  the only option for [10Xtype=complex[110X with elements
-              specified as "complex" pairs[133X
+        [30X    [33X[0;12Y[10Xpair=3[110X: the only option for [10Xtype=complex[110X (and its default), with
+              elements specified as "complex" pairs [23X(a, b)[123X.[133X
   
-  [30X    [33X[0;6Y[10Xfield[110X (Options stack): Galois field, default: [23X\mathop{\rm GF}(2)[123X.[133X
+  [30X    [33X[0;6Y[10Xfield[110X  (Options stack): Galois field, default [23X\mathop{\rm GF}(2)[123X. [13XMust[113X
+        match that given in the file (if any).[133X
   
-  [33X[0;0Y[13XMust[113X  match that given in the file (if any). [13XNotice[113X: with [10Xpair[110X=1 and [10Xpair[110X=2,
-  the  number  of matrix columns specified in the file must be even, twice the
-  block  length  of  the  code.  [13XThis  version of the format is deprecated and
-  should be avoided.[113X[133X
+  [30X    [33X[0;6Y[10Xformat[110X  (Options  stack):  integer encoding format for field elements,
+        one  of  [10X"AdditiveInt"[110X,  [10X"PowerInt"[110X, or [10X"VectorInt"[110X. If omitted, taken
+        from  the file's [10XFormat:[110X header, defaulting to [10X"AdditiveInt"[110X for prime
+        fields  and  [10X"VectorInt"[110X for extension fields ([23Xm > 1[123X). [13XMust[113X match that
+        given in the file (if any).[133X
   
-  [33X[0;0Y1st line of file must read:[133X
+  [33X[0;0Y[13XNotice[113X:  with  [10Xpair=1[110X  and [10Xpair=2[110X, the number of matrix columns specified in
+  the  file  must be even, twice the block length of the code. [13XThis version of
+  the  format  is  deprecated  and  should  be avoided.[113X Both [10Xpair=2[110X and [10Xpair=3[110X
+  matrices are returned converted to [10Xpair=1[110X.[133X
+  
+  [33X[0;0YThe 1st line of the file must be a valid MatrixMarket banner:[133X
   
   [4X[32X  Code  [32X[104X
-    [4X %%MatrixMarket matrix coordinate `type` general [104X
+    [4X %%MatrixMarket matrix format type symmetry[104X
   [4X[32X[104X
   
-  [33X[0;0Ywith [10Xtype[110X being either [10Xinteger[110X or [10Xcomplex[110X[133X
+  [33X[0;0Ywhere  [10X%%MatrixMarket[110X  is  matched  case-sensitively  and the remaining four
+  keywords are matched case-insensitively:[133X
   
-  [33X[0;0Y2nd line (optional) may contain:[133X
+  [30X    [33X[0;6Y[10Xformat[110X: [10Xcoordinate[110X (sparse) or [10Xarray[110X (dense, column-major order).[133X
+  
+  [30X    [33X[0;6Y[10Xtype[110X:  [10Xinteger[110X,  [10Xpattern[110X  (implicit  entries  equal to [10XOne(field)[110X), or
+        [10Xcomplex[110X. The [10Xreal[110X type is strictly rejected.[133X
+  
+  [30X    [33X[0;6Y[10Xsymmetry[110X:    [10Xgeneral[110X,   [10Xsymmetric[110X,   [10Xskew-symmetric[110X,   or   [10Xhermitian[110X.
+        Non-[10Xgeneral[110X  matrices  must  be  square  and store only lower-triangle
+        entries  ([23Xi  \ge  j[123X,  or  [23Xi  >  j[123X  for  [10Xskew-symmetric[110X);  NIST invalid
+        combinations  ([10Xarray[110X  with  [10Xpattern[110X,  [10Xpattern[110X  with  [10Xskew-symmetric[110X or
+        [10Xhermitian[110X, and [10Xhermitian[110X with non-[10Xcomplex[110X) are rejected.[133X
+  
+  [33X[0;0YThe   2nd   line   (optional)  may  specify  [10XField:[110X,  a  polynomial  keyword
+  ([10XPrimitiveP(x):[110X, [10XIrreducibleP(x):[110X, or [10XPoly(x):[110X), and [10XFormat:[110X in any order:[133X
   
   [4X[32X  Code  [32X[104X
-    [4X % Field: `valid_field_name_in_Gap` [104X
+    [4X % Field: valid_field_name_in_GAP[104X
   [4X[32X[104X
   
   [33X[0;0Yor[133X
   
   [4X[32X  Code  [32X[104X
-    [4X % Field: `valid_field_name_in_Gap` PrimitiveP(x): `polynomial` [104X
+    [4X % Field: valid_field_name_in_GAP PrimitiveP(x): polynomial Format: format[104X
   [4X[32X[104X
   
   [33X[0;0YAny  additional entries in the second line are silently ignored. By default,
-  [23X\mathop{\rm  GF}(2)[123X is assumed; the default can be overriden by the optional
-  [10Xfield[110X  argument.  If  the  field  is  specified  both in the file and by the
-  optional argument, the corresponding values must match. Primitive polynomial
-  (if  any)  is only checked in the case of an extension field; it is silently
-  ignored for a prime field.[133X
+  [23X\mathop{\rm GF}(2)[123X is assumed; the default can be overridden by the optional
+  [10Xfield[110X  argument. If the field or format is specified both in the file and by
+  an  optional  argument,  the corresponding values must match. The polynomial
+  specification  (if  any)  is  only  checked  for  an  extension field; it is
+  silently ignored for a prime field.[133X
   
-  [33X[0;0YSee  Chapter  [14X5[114X  for  the  details  of  how  the  elements  of the group are
-  represented depending on whether the field is a prime field ([23X q [123X a prime) or
-  an extension field with [23X q=p^m [123X, [23Xp[123X prime, and [23Xm>1[123X.[133X
+  [33X[0;0YIf  an  extension-field  file omits [10XFormat:[110X (and no [10Xformat[110X option is passed)
+  but  contains  a  comment  matching  [10X"Powers  of  GF("[110X,  [10XReadMTXE[110X  emits  an
+  [10XInfoWarning[110X  advising  that  the  file  is  read using the default [10XVectorInt[110X
+  format and how to select [10XPowerInt[110X if intended.[133X
+  
+  [33X[0;0YIn  [10Xcoordinate[110X  files,  duplicate  entries  at  the same [23X(i, j)[123X position are
+  summed in [10Xfield[110X (matching [10Xdist-m4ri[110X conventions), and an [10XInfoWarning[110X reports
+  the number of duplicated positions and how many summed to zero.[133X
+  
+  [33X[0;0YSee  Chapter  [14X5[114X  for  the  details  of  how  the  elements  of the field are
+  represented  depending  on whether the field is a prime field ([23Xq[123X a prime) or
+  an extension field with [23Xq=p^m[123X, [23Xp[123X prime, and [23Xm > 1[123X.[133X
   
   [1X4.2-2 WriteMTXE[101X
   
-  [33X[1;0Y[29X[2XWriteMTXE[102X( [3XStrPath[103X, [3Xpair[103X, [3Xmatrix[103X[, [3Xcomment[103X[, [3Xcomment[103X]][3X:[103X [3Xfield[103X [3X:=[103X [3XGF(2)[103X ) [32X function[133X
+  [33X[1;0Y[29X[2XWriteMTXE[102X( [3XStrPath[103X, [3Xpair[103X, [3Xmatrix[103X[, [3Xcomment[103X[, [3Xcomment[103X]][3X:[103X [3Xfield[103X [3X:=[103X [3XGF(2)[103X, [3Xformat[103X [3X:=[103X [3Xfail[103X ) [32X function[133X
   [6XReturns:[106X  [33X[0;10Yno output[133X
   
-  [33X[0;0YExport  a  [10Xmatrix[110X in Extended MatrixMarket format, with options specified by
-  the [10Xpair[110X argument.[133X
+  [33X[0;0YExport  a  [10Xmatrix[110X in Extended MatrixMarket ([10Xcoordinate[110X [10Xgeneral[110X) format, with
+  column storage controlled by [10Xpair[110X.[133X
   
-  [30X    [33X[0;6Y[10XStrPath[110X - name of the file to be created;[133X
+  [30X    [33X[0;6Y[10XStrPath[110X:  name of the file to be created. If [10XStrPath[110X does not end with
+        [10X.mtx[110X (case-insensitive), [10X.mtx[110X is appended automatically.[133X
   
-  [30X    [33X[0;6Y[10Xpair[110X:  parameter  to  control  the file format details, must match the
-        storage [10Xtype[110X of the matrix.[133X
+  [30X    [33X[0;6Y[10Xpair[110X: integer in [10X{0, 1, 3}[110X controlling column storage:[133X
   
-        [30X    [33X[0;12Y[10Xpair=0[110X for regular matrices (e.g., CSS) with [10Xtype=integer[110X[133X
+        [30X    [33X[0;12Y[10Xpair=0[110X: regular matrices (e.g., CSS) with [10Xtype=integer[110X.[133X
   
-        [30X    [33X[0;12Y[10Xpair=1[110X  for  intercalated columns [23X (a_1, b_1, a_2, b_2, \ldots) [123X
-              with [10Xtype=integer[110X ([13Xdeprecated[113X)[133X
+        [30X    [33X[0;12Y[10Xpair=1[110X:  intercalated  columns [23X(a_1, b_1, a_2, b_2, \ldots)[123X with
+              [10Xtype=integer[110X ([13Xdeprecated[113X).[133X
   
-        [30X    [33X[0;12Y[10Xpair=2[110X  for  grouped  columns  with  [10Xtype=integer[110X  [13X(this  is not
-              supported!)[113X[133X
+        [30X    [33X[0;12Y[10Xpair=2[110X: grouped columns with [10Xtype=integer[110X [13X(not supported)[113X.[133X
   
-        [30X    [33X[0;12Y[10Xpair=3[110X for columns specified in pairs with [10Xtype=complex[110X.[133X
+        [30X    [33X[0;12Y[10Xpair=3[110X: columns specified in pairs with [10Xtype=complex[110X.[133X
   
-  [30X    [33X[0;6YColumns of the input [10Xmatrix[110X must be intercalated unless [10Xpair=0[110X[133X
+  [30X    [33X[0;6YColumns  of the input [10Xmatrix[110X must be intercalated (and even in number)
+        when [10Xpair=1[110X or [10Xpair=3[110X.[133X
   
-  [30X    [33X[0;6Yoptional [10Xcomment[110X: one or more strings (or a single list of strings) to
-        be output after the MTX header line.[133X
+  [30X    [33X[0;6Yoptional  [10Xcomment[110X:  one  or  more strings, or a single list of strings
+        (such  as  [10Xlis[4][110X  returned  by [10XReadMTXE[110X), to be written after the MTX
+        header line.[133X
   
-  [33X[0;0YThe second line specifying the field will be generated automatically [13Xonly[113X if
-  the  GAP Option [10Xfield[110X is present. As an option, the line can also be entered
-  explicitly as the first line of the comments, e.g., [10X"% Field: GF(256)"[110X[133X
+  [30X    [33X[0;6Y[10Xfield[110X  (Options stack): Galois field. If omitted, inferred from [10Xmatrix[110X
+        when possible (defaulting to [23X\mathop{\rm GF}(2)[123X).[133X
   
-  [33X[0;0YSee  Chapter  [14X5[114X  for  the  details  of  how  the  elements  of the group are
-  represented depending on whether the field is a prime field ([23X q [123X a prime) or
-  an extension field with [23X q=p^m [123X, [23X m>1 [123X.[133X
+  [30X    [33X[0;6Y[10Xformat[110X (Options stack): integer encoding format, one of [10X"AdditiveInt"[110X,
+        [10X"PowerInt"[110X,  or [10X"VectorInt"[110X. If omitted, defaults to [10X"AdditiveInt"[110X for
+        prime  fields  or when all entries of an extension-field matrix lie in
+        the prime subfield [23X\mathop{\rm GF}(p)[123X (in which case [10XPrimitiveP(x):[110X is
+        omitted  from  the  header),  and to [10X"VectorInt"[110X otherwise. Specifying
+        [10Xformat:="AdditiveInt"[110X  when an extension-field matrix contains entries
+        outside [23X\mathop{\rm GF}(p)[123X raises an error.[133X
+  
+  [33X[0;0YThe second line ([10X% Field: ...[110X / [10X% Format: ...[110X) is written automatically when
+  the  [10Xfield[110X option is provided, when the field is an extension field ([23Xm > 1[123X),
+  or  when  [10Xformat[110X  is explicitly specified. For a prime field with both [10Xfield[110X
+  and [10Xformat[110X omitted, no second-line header is emitted.[133X
+  
+  [33X[0;0YSee  Chapter  [14X5[114X  for  the  details  of  how  the  elements  of the field are
+  represented  depending  on whether the field is a prime field ([23Xq[123X a prime) or
+  an extension field with [23Xq=p^m[123X, [23Xm > 1[123X.[133X
   
   
   [1X4.3 [33X[0;0YHelper Functions[133X[101X
@@ -224,148 +290,195 @@
   [1X4.3-1 QDR_AverageCalc[101X
   
   [33X[1;0Y[29X[2XQDR_AverageCalc[102X( [3Xvector[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Yfloating-point average of the entries of [10Xvector[110X[133X
   
-  [33X[0;0YCalculate the average of the components of a numerical [10Xvector[110X[133X
+  [33X[0;0YCalculate the average of the components of a non-empty numerical [10Xvector[110X.[133X
   
   [1X4.3-2 QDR_SymplVecWeight[101X
   
   [33X[1;0Y[29X[2XQDR_SymplVecWeight[102X( [3Xvector[103X, [3Xfield[103X ) [32X function[133X
-  [6XReturns:[106X  [33X[0;10Ysymplectic weight of a vector[133X
+  [6XReturns:[106X  [33X[0;10Ysymplectic weight of [10Xvector[110X[133X
   
   [33X[0;0YCalculate  the  symplectic weight of a [10Xvector[110X with an even number of entries
   from the field [10Xfield[110X. The elements of the pairs are intercalated: [23X(a_1, b_1,
-  a_2, b_2,\ldots)[123X.[133X
-  
-  [33X[0;0Y[13XNote: the parity of vector [10Xlength[110X and the format are not verified!!![113X[133X
+  a_2,  b_2,  \ldots)[123X.  Even length and field characteristic compatibility are
+  verified.[133X
   
   [1X4.3-3 QDR_WeightMat[101X
   
   [33X[1;0Y[29X[2XQDR_WeightMat[102X( [3Xmatrix[103X ) [32X function[133X
   [6XReturns:[106X  [33X[0;10Ynumber of non-zero elements[133X
   
-  [33X[0;0Ycount the total number of non-zero entries in a matrix.[133X
+  [33X[0;0YCount the total number of non-zero entries in a finite-field [10Xmatrix[110X. Returns
+  [10X0[110X for an empty list [10X[][110X.[133X
   
   [1X4.3-4 QDR_DoProbOut[101X
   
   [33X[1;0Y[29X[2XQDR_DoProbOut[102X( [3Xvector[103X, [3Xn[103X, [3Xnum[103X ) [32X function[133X
   [6XReturns:[106X  [33X[0;10Ynothing[133X
   
-  [33X[0;0YAux  function  to print out the relevant probabilities given the list [10Xvector[110X
-  of  multiplicities  of the codewords found. Additional parameters are [10Xn[110X, the
-  code  length,  and  [10Xnum[110X, the number of repetitions; these are ignored in the
-  present version of the program. See [14X3.3[114X for related discussion.[133X
+  [33X[0;0YAuxiliary  function  to  print out the relevant probabilities given the list
+  [10Xvector[110X  of  multiplicities of the codewords found. Additional parameters are
+  [10Xn[110X, the code length, and [10Xnum[110X, the number of repetitions; these are ignored in
+  the present version of the program. See [14X3.3[114X for related discussion.[133X
   
   [1X4.3-5 QDR_ParseFieldStr[101X
   
   [33X[1;0Y[29X[2XQDR_ParseFieldStr[102X( [3Xstr[103X ) [32X function[133X
   [6XReturns:[106X  [33X[0;10Ythe corresponding Galois field[133X
   
-  [33X[0;0YParse a string describing a Galois field Supported formats: [10XZ(p)[110X, [10XGF(q)[110X, and
-  [10XGF(q^m)[110X,  where  [10Xp[110X must be a prime, [10Xq[110X a prime or a power of a prime, and [10Xm[110X a
-  natural integer. No spaces are allowed.[133X
+  [33X[0;0YParse  a  string  describing a Galois field. Supported formats: [10XZ(p)[110X, [10XGF(q)[110X,
+  and  [10XGF(q^m)[110X,  where [10Xp[110X must be a positive prime, [10Xq[110X a positive prime or prime
+  power, and [10Xm[110X a positive integer. No spaces are allowed.[133X
   
   [1X4.3-6 QDR_ParsePolyStr[101X
   
   [33X[1;0Y[29X[2XQDR_ParsePolyStr[102X( [3XF[103X, [3Xstr[103X ) [32X function[133X
-  [6XReturns:[106X  [33X[0;10Ythe corresponding polynomial[133X
+  [6XReturns:[106X  [33X[0;10Ythe corresponding univariate polynomial over [10XF[110X[133X
   
-  [33X[0;0YParse  string  [10Xstr[110X  as  a  polynomial  over  the field [10XF[110X. Only characters in
-  "0123456789*+-^x"  are  allowed  in the string. In particular, no spaces are
-  allowed.[133X
+  [33X[0;0YParse  non-empty  string  [10Xstr[110X  as  a  univariate polynomial over the field [10XF[110X
+  (including  constant  polynomials  such  as  [10X"0"[110X or [10X"1"[110X). Only characters in
+  [10X"0123456789*+-^x"[110X  are  allowed  in the string (in particular, no spaces are
+  allowed), and Laurent polynomials with negative powers of [10Xx[110X are rejected.[133X
   
   [1X4.3-7 QDR_FieldHeaderStr[101X
   
-  [33X[1;0Y[29X[2XQDR_FieldHeaderStr[102X( [3XF[103X ) [32X function[133X
+  [33X[1;0Y[29X[2XQDR_FieldHeaderStr[102X( [3XF:[103X [3Xformat[103X [3X:=[103X [3Xfail[103X ) [32X function[133X
   [6XReturns:[106X  [33X[0;10Ythe created header string[133X
   
-  [33X[0;0YCreate  a  header  string  describing  the  field  [10XF[110X for use in the function
-  [10XWriteMTXE[110X. If [10XF[110X is a prime Galois field, just specify it:[133X
+  [33X[0;0YCreate a header string describing the finite field [10XF[110X for use in the function
+  [10XWriteMTXE[110X.  The  field is formatted canonically as [10XGF(p)[110X for prime fields or
+  [10XGF(p^m)[110X  for  extension  fields  (including  tower  fields). If [10XF[110X is a prime
+  Galois field, just specify it:[133X
   
   [4X[32X  Code  [32X[104X
     [4X % Field: GF(p)[104X
   [4X[32X[104X
   
-  [33X[0;0YFor  an extension field [23X\mathop{\rm GF}(p^m)[123X with [23Xp[123X prime and [23Xm>1[123X, also give
-  the primitive polynomial [13Xwhich should not contain any spaces[113X. For example,[133X
+  [33X[0;0YFor  an  extension field [23X\mathop{\rm GF}(p^m)[123X with [23Xp[123X prime and [23Xm > 1[123X, unless
+  [10Xformat:="AdditiveInt"[110X  is  given,  also  include  the  minimal polynomial of
+  [10XPrimitiveRoot(F)[110X over [23X\mathop{\rm GF}(p)[123X [13Xwithout any spaces[113X. For example,[133X
   
   [4X[32X  Code  [32X[104X
     [4X % Field: GF(7^4) PrimitiveP(x): x^4-2*x^2-3*x+3[104X
   [4X[32X[104X
   
-  [33X[0;0YSee Chapter [14X5[114X for details.[133X
+  [33X[0;0YWhen  the  optional  [10Xformat[110X  ([10X"AdditiveInt"[110X,  [10X"PowerInt"[110X, or [10X"VectorInt"[110X) is
+  supplied  via  the Options stack, [10X" Format: "[110X followed by [10Xformat[110X is appended
+  to the header string. See Chapter [14X5[114X for details.[133X
   
   [1X4.3-8 QDR_ProcessFieldHeader[101X
   
-  [33X[1;0Y[29X[2XQDR_ProcessFieldHeader[102X( [3Xrecs[103X, [3XoptF[103X ) [32X function[133X
-  [6XReturns:[106X  [33X[0;10Ythe  list  [Field,  ConversionDegree,  FormatIndex] (plus anything
-            else  we  may  need  in the future); the list is to be used as the
-            second parameter in [10XQDR_ProcEntry()[110X[133X
+  [33X[1;0Y[29X[2XQDR_ProcessFieldHeader[102X( [3Xrecs[103X, [3XoptF:[103X [3Xformat[103X [3X:=[103X [3Xfail[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Ythe  list  [10X[Field, ConversionDegree, FormatIndex, Root][110X to be used
+            as the second parameter in [10XQDR_ProcEntry()[110X[133X
   
   [33X[0;0YProcess  the  field  header (second line in the MTXE file format), including
-  the field, PrimitiveP record, and anything else. Supported format options:[133X
+  [10XField:[110X,  a  polynomial  specification  ([10XPrimitiveP(x):[110X, [10XIrreducibleP(x):[110X, or
+  [10XPoly(x):[110X),  and  [10XFormat:[110X.  Supported header records (which may appear in any
+  order):[133X
   
   [4X[32X  Code  [32X[104X
-    [4X Field: `field` PrimitiveP(x): `polynomial` Format: `format`[104X
+    [4X % Field: field PrimitiveP(x): polynomial Format: format[104X
   [4X[32X[104X
   
-  [33X[0;0YHere  the  records  should  be separated by one or more spaces; while [10Xfield[110X,
-  [10Xpolynomial[110X, and [10Xformat[110X [13Xshould not contain any spaces.[113X Any additional records
-  in this line will be silently ignored.[133X
+  [33X[0;0YHere  the  records  should  be separated by one or more spaces, while [10Xfield[110X,
+  [10Xpolynomial[110X,  and  [10Xformat[110X  [13Xshould  not  contain any spaces.[113X Duplicate [10XField:[110X,
+  [10XFormat:[110X,  or  polynomial  keywords are rejected; any additional unrecognized
+  tokens on a recognized header line are silently ignored.[133X
   
-  [33X[0;0YThe  [10Xfield[110X  option  should  specify  a  valid  field,  [23X\mathop{\rm GF}(q)[123X or
-  [23X\mathop{\rm GF}(p^m)[123X, where [23Xq>1[123X should be a power of the prime [23Xp[123X.[133X
+  [33X[0;0YThe [10Xfield[110X value should specify a valid field, [10XZ(p)[110X, [10XGF(q)[110X, or [10XGF(p^m)[110X, where
+  [23Xq > 1[123X is a power of the prime [23Xp[123X.[133X
   
-  [33X[0;0YThe  [10Xpolynomial[110X  should  be  a  valid expanded monic polynomial with integer
-  coefficients,  with  a  single  independent variable [10Xx[110X; it should contain no
-  spaces.  An  error  will  be signaled if [10Xpolynomial[110X is not a valid primitive
-  polynomial  of  the  [10Xfield[110X.  This  argument  is optional; by default, Conway
-  polynomial will be used.[133X
+  [33X[0;0YThe  [10Xpolynomial[110X  should  be  a valid expanded monic degree-[23Xm[123X polynomial with
+  integer  coefficients  in  the single variable [10Xx[110X, containing no spaces. With
+  [10XPrimitiveP(x):[110X,  it  must be a primitive polynomial over [23X\mathop{\rm GF}(p)[123X.
+  With  [10XIrreducibleP(x):[110X  or  [10XPoly(x):[110X,  any  monic  irreducible polynomial of
+  degree  [23Xm[123X over [23X\mathop{\rm GF}(p)[123X is accepted for [10XVectorInt[110X and [10XAdditiveInt[110X,
+  whereas  [10XPowerInt[110X  strictly  requires  [10XPrimitiveP(x):[110X.  If  no polynomial is
+  specified,  the minimal polynomial of [10XPrimitiveRoot(F)[110X (typically the Conway
+  polynomial) is used.[133X
   
-  [33X[0;0YThe  optional  [10Xformat[110X  string ([13Xnot implemented[113X) should be "AdditiveInt" (the
-  default for prime fields), "PowerInt" (the default for extension fields with
-  [23Xm>1[123X) or "VectorInt".[133X
+  [33X[0;0YThe  optional  [10Xformat[110X  string  (from the file's [10XFormat:[110X header or the [10Xformat[110X
+  option  on  the  Options stack) must be [10X"AdditiveInt"[110X (the default for prime
+  fields),  [10X"VectorInt"[110X  (the  default  for  extension  fields with [23Xm > 1[123X), or
+  [10X"PowerInt"[110X.[133X
   
-  [33X[0;0Y[10XAdditiveInt[110X  indicates  that  values  listed  are  expected  to  be  in  the
-  corresponding  prime  field  and  should  be  interpreted as integers mod [23Xp[123X.
-  [10XPowerInt[110X indicates that field elements are represented as integers powers of
-  the  primitive element, root of the primitive polynomial, or [23X-1[123X for the zero
-  field   element.   [10XVectorInt[110X  corresponds  to  encoding  coefficients  of  a
-  degree-[23X(m-1)[123X  [23Xp[123X-ary  polynomial  representing  field  elements  into a [23Xp[123X-ary
-  integer.  In  this notation, any negative value will be taken mod [23Xp[123X, thus [23X-1[123X
-  will be interpreted as [23Xp-1[123X, the additive inverse of the field [23X1[123X.[133X
+  [30X    [33X[0;6Y[10XAdditiveInt[110X   indicates   that   values  lie  in  the  prime  subfield
+        [23X\mathop{\rm GF}(p)[123X and are interpreted as integers modulo [23Xp[123X.[133X
+  
+  [30X    [33X[0;6Y[10XPowerInt[110X indicates that field elements are represented as non-negative
+        integer  powers  of  the root [23X\beta[123X of the primitive polynomial, or [23X-1[123X
+        for the zero element.[133X
+  
+  [30X    [33X[0;6Y[10XVectorInt[110X  encodes  coefficients  of  a  degree-[23X(m-1)[123X [23Xp[123X-ary polynomial
+        [23X\sum_{j=0}^{m-1}  a_j \beta^j[123X as the base-[23Xp[123X integer [23X(a_{m-1}\ldots a_1
+        a_0)_p[123X.  Negative  values  are taken modulo [23Xp[123X, so [23X-1[123X is interpreted as
+        [23Xp-1[123X, the additive inverse of [10XOne(F)[110X.[133X
   
   [33X[0;0YOn  input,  [10Xrecs[110X  should  contain a list of tokens obtained by splitting the
-  field record line; [10XoptF[110X should be assigned to [10XValueOption("field")[110X or [10Xfail[110X.[133X
+  second line; [10XoptF[110X should be [10XValueOption("field")[110X or [10Xfail[110X.[133X
   
   [1X4.3-9 QDR_ProcEntry[101X
   
   [33X[1;0Y[29X[2XQDR_ProcEntry[102X( [3Xstr[103X, [3Xfmt[103X, [3XFileName[103X, [3XLineNo[103X ) [32X function[133X
   [6XReturns:[106X  [33X[0;10Ythe converted field element[133X
   
-  [33X[0;0YConvert a string entry which should represent an integer to the Galois Field
-  element as specified in the [10Xfmt[110X.[133X
+  [33X[0;0YConvert  a  string entry representing an integer into a Galois field element
+  as specified in [10Xfmt[110X.[133X
   
-  [30X    [33X[0;6Y[10Xstr[110X is the string representing an integer.[133X
+  [30X    [33X[0;6Y[10Xstr[110X: the string representing an integer.[133X
   
-  [30X    [33X[0;6Y[10Xfmt[110X is a list [Field, ConversionDegree, FormatIndex][133X
+  [30X    [33X[0;6Y[10Xfmt[110X:  a  list  [10X[Field,  ConversionDegree,  FormatIndex,  Root][110X (legacy
+        3-element   lists  [10X[Field,  ConversionDegree,  FormatIndex][110X  are  also
+        accepted using [10XPrimitiveRoot(Field)^ConversionDegree[110X as [10XRoot[110X), where:[133X
   
-        [30X    [33X[0;12Y[10XField[110X is the Galois field [23X\mathop{\rm GF}(p^m)[123X of the code[133X
+        [30X    [33X[0;12Y[10XField[110X is the Galois field [23X\mathop{\rm GF}(p^m)[123X of the code;[133X
   
-        [30X    [33X[0;12Y[10XConversionDegree[110X  [23Xc[123X : every element [23Xx[123X read is replaces with [23Xx^c[123X.
-              This  may  be  needed  if a non-standard primitive polynomial is
-              used to define the field.[133X
+        [30X    [33X[0;12Y[10XConversionDegree[110X    is   [23X\log_\alpha(\beta)[123X   where   [23X\alpha   =[123X
+              [10XPrimitiveRoot(Field)[110X  and [23X\beta =[123X [10XRoot[110X (or [10Xfail[110X for large fields
+              [23X|F| > 2^{20}[123X with [23X\beta \ne \alpha[123X);[133X
   
-        [30X    [33X[0;12Y[10XFormatIndex[110X  in  {0,1,2}.  [10X0[110X  indicates  no  conversion  (just a
-              modular  integer).  [10X1[110X  indicates  that  the integer represents a
-              power  of  the  primitive element, or [23X-1[123X for 0. [10X2[110X indicates that
-              the  integer  encodes  coordinates  of  a length [23Xm[123X vector as the
-              digits of a [23Xp[123X-ary integer ([13Xnot yet implemented[113X).[133X
+        [30X    [33X[0;12Y[10XFormatIndex[110X  in [10X{0, 1, 2}[110X: [10X0[110X ([10XAdditiveInt[110X) interprets [10Xstr[110X modulo
+              [23Xp[123X  in  the  prime  subfield;  [10X1[110X ([10XPowerInt[110X) returns [10XRoot^ival[110X for
+              [23X\mathrm{ival}   \ge   0[123X   and   [10XZero(Field)[110X  for  [10X-1[110X  (rejecting
+              [23X\mathrm{ival}  <  -1[123X);  [10X2[110X  ([10XVectorInt[110X)  returns  [10X(ival  mod p) *
+              One(Field)[110X for [23Xm = 1[123X or negative integers, [10Xival * One(Field)[110X for
+              [23X0  \le  \mathrm{ival}  <  p[123X,  and  decodes  base-[23Xp[123X  digits  into
+              [23X\sum_{j=0}^{m-1}  a_j  \beta^j[123X  for  [23Xp  \le  \mathrm{ival} < |F|[123X
+              (rejecting [23X\mathrm{ival} \ge |F|[123X);[133X
   
-  [30X    [33X[0;6Y[10XFileName[110X,  [10XLineNo[110X  are the line number and the name of the input file;
-        these are used to signal an error.[133X
+        [30X    [33X[0;12Y[10XRoot[110X:  the  root  [23X\beta  \in  F[123X  of  the  header  polynomial (or
+              [10XPrimitiveRoot(Field)[110X by default).[133X
+  
+  [30X    [33X[0;6Y[10XFileName[110X,  [10XLineNo[110X: the name and line number of the input file, used to
+        report errors.[133X
+  
+  [1X4.3-10 QDR_MakeH[101X
+  
+  [33X[1;0Y[29X[2XQDR_MakeH[102X( [3Xmatrix[103X, [3Xfield[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Y[10XH[110X (the check matrix constructed)[133X
+  
+  [33X[0;0YGiven  a  two-block  [10Xmatrix[110X  with  intercalated columns [23X(a_1, b_1, a_2, b_2,
+  \ldots)[123X, calculate the corresponding check matrix [10XH[110X with columns [23X(-b_1, a_1,
+  -b_2, a_2, \ldots)[123X. Returns [10X[][110X if [10Xmatrix[110X is empty.[133X
+  
+  [33X[0;0YThe parity of the number of columns is verified.[133X
+  
+  [1X4.3-11 QDR_DoCirc[101X
+  
+  [33X[1;0Y[29X[2XQDR_DoCirc[102X( [3Xpoly[103X, [3Xm[103X, [3Xn[103X, [3Xfield[103X ) [32X function[133X
+  [6XReturns:[106X  [33X[0;10Y[10Xm[110X   by   [10Xn[110X   circulant  matrix  constructed  from  the  polynomial
+            coefficients[133X
+  
+  [33X[0;0YGiven  the  polynomial  [10Xpoly[110X  [23Xa_0  + b_0 x + a_1 x^2 + b_1 x^3 + \ldots[123X with
+  coefficients  from  [10Xfield[110X  (with  at  most  [10Xn[110X  coefficients), constructs the
+  corresponding  [10Xm[110X  by [10Xn[110X double circulant matrix (typically with [10Xn[110X even, twice
+  the  code  length)  obtained  by  [10Xm[110X  repeated  cyclic shifts of the length-[10Xn[110X
+  coefficient vector by [23Xs=2[123X positions at a time. Returns [10X[][110X if [10Xm = 0[110X.[133X
   
   
-  [1X4.3-10 [33X[0;0YExamples[133X[101X
+  [1X4.3-12 [33X[0;0YHelper function examples[133X[101X
   
   [4X[32X  Example  [32X[104X
     [4X[25Xgap>[125X [27XQDR_AverageCalc([2,3,4,5]);[127X[104X
@@ -390,9 +503,9 @@
   
   [4X[32X  Example  [32X[104X
     [4X[25Xgap>[125X [27XQDR_ParseFieldStr("Z(5)");[127X[104X
-    [4X[28XZ(5)[128X[104X
+    [4X[28XGF(5)[128X[104X
     [4X[25Xgap>[125X [27XQDR_ParseFieldStr("Z(17)");[127X[104X
-    [4X[28XZ(17)[128X[104X
+    [4X[28XGF(17)[128X[104X
     [4X[25Xgap>[125X [27XQDR_ParseFieldStr("GF(5^2)");[127X[104X
     [4X[28XGF(5^2)[128X[104X
     [4X[25Xgap>[125X [27XQDR_ParseFieldStr("GF(25)");[127X[104X
@@ -405,26 +518,4 @@
     [4X[25Xgap>[125X [27XQDR_ParsePolyStr(GF(25),"x^2+1");[127X[104X
     [4X[28Xx^2+Z(5)^0[128X[104X
   [4X[32X[104X
-  
-  [1X4.3-11 QDR_MakeH[101X
-  
-  [33X[1;0Y[29X[2XQDR_MakeH[102X( [3Xmatrix[103X, [3Xfield[103X ) [32X function[133X
-  [6XReturns:[106X  [33X[0;10Y[10XH[110X (the check matrix constructed)[133X
-  
-  [33X[0;0YGiven  a  two-block  [10Xmatrix[110X  with intercalated columns [23X (a_1, b_1, a_2, b_2,
-  \ldots)  [123X,  calculate  the corresponding check matrix [10XH[110X with columns [23X (-b_1,
-  a_1, -b_2, a_2, \ldots) [123X.[133X
-  
-  [33X[0;0YThe parity of the number of columns is verified.[133X
-  
-  [1X4.3-12 QDR_DoCirc[101X
-  
-  [33X[1;0Y[29X[2XQDR_DoCirc[102X( [3Xpoly[103X, [3Xm[103X, [3Xn[103X, [3Xfield[103X ) [32X function[133X
-  [6XReturns:[106X  [33X[0;10Y[10Xm[110X   by  [10X2*n[110X  circulant  matrix  constructed  from  the  polynomial
-            coefficients[133X
-  
-  [33X[0;0YGiven  the polynomial [10Xpoly[110X [23Xa_0+b_0 x+a_1x^2+b_1x^3 +\ldots[123X with coefficients
-  from  the  field  [10XF[110X,  constructs  the corresponding [10Xm[110X by 2[10Xn[110X double circulant
-  matrix  obtained  by [10Xm[110X repeated cyclic shifts of the coefficients' vector by
-  [23Xs=2[123X positions at a time.[133X
   

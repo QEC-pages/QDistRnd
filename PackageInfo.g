@@ -16,8 +16,8 @@ SetPackageInfo(
         rec( 
              PackageName := "QDistRnd",             
              Subtitle := "Calculate the distance of a q-ary quantum stabilizer code",
-             Version := "0.9.6",
-             Date := "14/12/2026",  
+             Version := "0.10.0",
+             Date := "17/12/2026",  
              License := "GPL-2.0-or-later",
              PackageWWWHome := "https://QEC-pages.github.io/QDistRnd", 
              SourceRepository :=
@@ -55,7 +55,7 @@ SetPackageInfo(
                                   IsAuthor      := true,
                                   IsMaintainer  := true,
                                   Email         := "leonid.pryadko@gmail.com",
-                                  WWWHome       := "http://faculty.ucr.edu/~leonid",
+                                  WWWHome       := "https://faculty.ucr.edu/~leonid",
                                   PostalAddress := Concatenation( [
                                                                     "Department of Physics &amp; Astronomy\n",
                                                                     "University of California\n",
@@ -98,10 +98,8 @@ SetPackageInfo(
              Status := "deposited",
 
              Dependencies := rec(
-                                  GAP := "4.11",
-                                  NeededOtherPackages := [["GAPDoc", "1.5"], 
-                                                          ["AutoDoc", "1.5"],
-                                                          ["Guava","3.14"]]
+                                  GAP := ">= 4.11",
+                                  NeededOtherPackages := [["GUAVA", ">= 3.14"]]
                                  ),
 
              AvailabilityTest := ReturnTrue,
@@ -127,7 +125,7 @@ SetPackageInfo(
       &copyright; 2021--2026 by L. P. Pryadko, V. K. Kozin, and V. A. Shabashov<P/>    
       &QDistRnd; package is free software;  
       you can redistribute it and/or modify it under the terms of the
-      <URL Text="GNU General Public License">https://www.fsf.org/licenses/gpl.html</URL>
+      <URL Text="GNU General Public License">https://www.gnu.org/licenses/old-licenses/gpl-2.0.html</URL>
       as published by the Free Software Foundation; either version 2 of the License,
       or (at your option) any later version.
       """,

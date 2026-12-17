@@ -28,7 +28,10 @@
 <div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap2.html#X87244D1D7FAA03A1">2.2 <span class="Heading">Hyperbolic codes from a file</span></a>
 </span>
 </div>
-<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap2.html#X7A1DF21D8626DA84">2.3 <span class="Heading">Randomly generated cyclic codes</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap2.html#X7EC245407E64FBB2">2.3 <span class="Heading">Extension-field MTXE round-trips</span></a>
+</span>
+</div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap2.html#X7A1DF21D8626DA84">2.4 <span class="Heading">Randomly generated cyclic codes</span></a>
 </span>
 </div>
 </div>
@@ -61,7 +64,7 @@
 <span class="GAPprompt">&gt;</span> <span class="GAPinput">        "% The 5-qubit code [[5,1,3]]_3",</span>
 <span class="GAPprompt">&gt;</span> <span class="GAPinput">        "% Generated from h(x)=1+x^3-x^5-x^6",</span>
 <span class="GAPprompt">&gt;</span> <span class="GAPinput">        "% Example from the QDistRnd GAP package"   : field:=F);;</span>
-<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">lis:=ReadMTXE(tmp_file_name);;  # Filename(filedir,"n5_q3_complex.mtx")</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">lis:=ReadMTXE(tmp_file_name);;</span>
 <span class="GAPprompt">gap&gt;</span> <span class="GAPinput">lis[1]; # the field </span>
 GF(3)
 <span class="GAPprompt">gap&gt;</span> <span class="GAPinput">lis[2]; # converted to `pair=1`</span>
@@ -73,12 +76,12 @@ GF(3)
  . 2 2 . . . 1 . . 1
 </pre></div>
 
-<p>The function <code class="code">WriteMTXE()</code> takes several arguments which specify the details of the output file format and the optional comments, see Section <a href="chap4.html#X7E4EA2B38128F66B"><span class="RefLink">4.2</span></a> for the details. These ensure that all information about the code is written into the file, so that for reading with the function <code class="code">ReadMTXE()</code> only the file name is needed. Output is a list: <code class="code">[field,pair,matrix,(list of comments)]</code>, where the <code class="code">pair</code> parameter describes the ordering of columns in the matrix, see <a href="chap5.html#X7D0187B5831B764D"><span class="RefLink">5</span></a>. Notice that a <code class="code">pair=2</code> or <code class="code">pair=3</code> matrix is always converted to <code class="code">pair=1</code>, i.e., with <span class="Math">2n</span> intercalated columns <span class="Math">(a_1,b_1,a_2,b_2,\ldots)</span>. The remaining portion is the list of comments. Notice that the 1st and the last comment lines have been added automatically.</p>
+<p>The function <code class="code">WriteMTXE()</code> takes several arguments which specify the details of the output file format and the optional comments, see Section <a href="chap4.html#X7E4EA2B38128F66B"><span class="RefLink">4.2</span></a> for the details. These ensure that all information about the code is written into the file, so that for reading with the function <code class="code">ReadMTXE()</code> only the file name is needed. Output is a list: <code class="code">[field,pair,matrix,(list of comments)]</code>, where the <code class="code">pair</code> parameter describes the ordering of columns in the matrix, see <a href="chap5.html#X7D0187B5831B764D"><span class="RefLink">5</span></a>. Notice that a <code class="code">pair=2</code> or <code class="code">pair=3</code> matrix is always converted to <code class="code">pair=1</code>, i.e., with <span class="Math">2n</span> intercalated columns <span class="Math">(a_1,b_1,a_2,b_2,\ldots)</span>. The remaining portion is the list of comments. Notice that the <code class="code">% Field:</code> header line has been parsed into <code class="code">lis[1]</code> and stripped from <code class="code">lis[4]</code>, while the last comment line (<code class="code">"% Values Z(3) are given"</code>) was added automatically by <code class="code">WriteMTXE()</code>.</p>
 
 
 <div class="example"><pre>
 <span class="GAPprompt">gap&gt;</span> <span class="GAPinput">lis[4];</span>
-[ "% Field: GF(3)", "% The 5-qubit code [[5,1,3]]_3",
+[ "% The 5-qubit code [[5,1,3]]_3",
   "% Generated from h(x)=1+x^3-x^5-x^6",
   "% Example from the QDistRnd GAP package", "% Values Z(3) are given" ]
 </pre></div>
@@ -93,7 +96,7 @@ GF(3)
 % Generated from h(x)=1+x^3-x^5-x^6
 % Example from the QDistRnd GAP package
 % Values Z(3) are given
-4 5 20
+4 5 16
 1 1 1 0
 1 2 0 1
 1 3 0 2
@@ -141,9 +144,42 @@ GF(3)
 8
 </pre></div>
 
+<p><a id="X7EC245407E64FBB2" name="X7EC245407E64FBB2"></a></p>
+
+<h4>2.3 <span class="Heading">Extension-field MTXE round-trips</span></h4>
+
+<p>Extension-field matrices can be exported and re-imported in the default <code class="code">VectorInt</code> format or with an explicit <code class="code">: format := "PowerInt"</code> option. Here we construct the <code class="code">[[5,1,3]]_8</code> cyclic stabilizer code over <span class="Math">\mathop{\rm GF}(8)</span>, round-trip it in both formats, round-trip a <span class="Math">\mathop{\rm GF}(25)</span> matrix in <code class="code">VectorInt</code>, and verify non-Conway primitive polynomial header handling over <span class="Math">\mathop{\rm GF}(2^5)</span>:</p>
+
+
+<div class="example"><pre>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">F:=GF(8);; a:=PrimitiveRoot(F);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">x:=Indeterminate(F,"x");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">poly:=x^6+a^4*x^5+a^4*x^3+One(F);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">G:=QDR_DoCirc(poly,5,10,F);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">fnVec:=Filename(DirectoryTemporary(),"n5_gf8_vec.mtx");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">fnPow:=Filename(DirectoryTemporary(),"n5_gf8_pow.mtx");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">WriteMTXE(fnVec,3,G,"[[5,1,3]]_8 in VectorInt" : field:=F);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">WriteMTXE(fnPow,3,G,"[[5,1,3]]_8 in PowerInt" : field:=F,format:="PowerInt");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">rVec:=ReadMTXE(fnVec);; rPow:=ReadMTXE(fnPow);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[rVec[1]=F, rVec[3]=G, rPow[3]=G];</span>
+[ true, true, true ]
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">DistRandStab(rVec[3],100,0,2 : field:=rVec[1]);</span>
+3
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">F25:=GF(25);; b:=PrimitiveRoot(F25);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">M25:=[[One(F25),b,b^2],[Zero(F25),b^5,-One(F25)]];;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">fn25:=Filename(DirectoryTemporary(),"gf25_vec.mtx");;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">WriteMTXE(fn25,0,M25 : field:=F25);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">ReadMTXE(fn25)[3]=M25;</span>
+true
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">hdr:=QDR_ProcessFieldHeader(</span>
+<span class="GAPprompt">&gt;</span> <span class="GAPinput">  ["%","Field:","GF(2^5)","PrimitiveP(x):","x^5+x^4+x^3+x^2+1"],fail);;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">[hdr[1], Value(QDR_ParsePolyStr(GF(2),"x^5+x^4+x^3+x^2+1"),hdr[4])=Zero(hdr[1])];</span>
+[ GF(2^5), true ]
+</pre></div>
+
 <p><a id="X7A1DF21D8626DA84" name="X7A1DF21D8626DA84"></a></p>
 
-<h4>2.3 <span class="Heading">Randomly generated cyclic codes</span></h4>
+<h4>2.4 <span class="Heading">Randomly generated cyclic codes</span></h4>
 
 <p>As a final and hopefully somewhat useful example, the file "examples/cyclic.g" contains a piece of code searching for random one-generator cyclic codes of length <span class="Math">n:=15</span> over the field <span class="Math">\mathop{\rm GF}(8)</span>, and generator weight <code class="code">wei:=6</code>. Note how the <code class="code">mindist</code> parameter and the option <code class="code">maxav</code> are used to speed up the calculation.</p>
 

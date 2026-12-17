@@ -61,32 +61,23 @@
 <li><p>For a prime field, with <span class="SimpleMath">\(q=p\)</span> a prime, <span class="SimpleMath">\(F\)</span> is a prime field, isomorphic to the ring Z<span class="SimpleMath">\((q)\)</span> of integers modulo <span class="SimpleMath">\(q\)</span>. In such a case, elements of the field are stored directly as integers. After reading, these are taken modulo <span class="SimpleMath">\(p\)</span>, thus, e.g., with <span class="SimpleMath">\(p=7\)</span>, values <span class="SimpleMath">\(-1\)</span>, <span class="SimpleMath">\(6\)</span>, or <span class="SimpleMath">\(13\)</span> are all equivalent.</p>
 
 </li>
-</ul>
-
-<ul>
-<li><p>When <span class="SimpleMath">\(q=p^m\)</span> with <span class="SimpleMath">\(m &gt; 1\)</span>, <span class="SimpleMath">\(F\)</span> is an extension field. Non-zero elements of such a field can be represented as integer powers of a primitive element <span class="SimpleMath">\(\alpha\)</span>, a primitive root of unity in the field. Primitive element is a root of a primitive polynomial <span class="SimpleMath">\(f(x)\)</span>, that is, an irreducible polynomial with coefficients in the corresponding prime field <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>, with the property that the smallest integer <span class="SimpleMath">\(n\)</span> such that <span class="SimpleMath">\(f(x)\)</span> divides <span class="SimpleMath">\(x^n-1\)</span> is <span class="SimpleMath">\(n=p^m-1\)</span>. Alternatively, field elements can be represented as <span class="SimpleMath">\(p\)</span>-ary polynomials modulo the chosen primitive polynomial <span class="SimpleMath">\(f(x)\)</span>.</p>
+<li><p>When <span class="SimpleMath">\(q=p^m\)</span> with <span class="SimpleMath">\(m &gt; 1\)</span>, <span class="SimpleMath">\(F\)</span> is an extension field. Non-zero elements of such a field can be represented as integer powers of a primitive element <span class="SimpleMath">\(\alpha\)</span>, a primitive root of unity in the field. Primitive element is a root of a primitive polynomial <span class="SimpleMath">\(f(x)\)</span>, that is, an irreducible polynomial with coefficients in the corresponding prime field <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>, with the property that the smallest integer <span class="SimpleMath">\(n\)</span> such that <span class="SimpleMath">\(f(x)\)</span> divides <span class="SimpleMath">\(x^n-1\)</span> is <span class="SimpleMath">\(n=p^m-1\)</span>. Alternatively, field elements can be represented as <span class="SimpleMath">\(p\)</span>-ary polynomials modulo a chosen monic irreducible polynomial <span class="SimpleMath">\(f(x)\)</span> of degree <span class="SimpleMath">\(m\)</span> over <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span> (which must be primitive when representing elements as powers of a primitive root, <code class="code">PowerInt</code>).</p>
 
 </li>
 </ul>
-<p>Either definition requires that the primitive polynomial be specified. By default, GAP uses Conway polynomials to represent field elements. For details, as well as a large collection of Conway polynomials, please see the web page maintained by Frank Luebeck <a href="chapBib_mj.html#biBConwayPol-2022">[L\t21]</a>.</p>
+<p>Either representation requires that the defining polynomial <span class="SimpleMath">\(f(x)\)</span> be specified. By default, GAP uses Conway polynomials to represent field elements. For details, as well as a large collection of Conway polynomials, please see the web page maintained by Frank Lübeck <a href="chapBib_mj.html#biBConwayPol-2022">[Lüb21]</a>.</p>
 
-<p>In the actual file format, three different and mutually exclusive storage options for elements of an extension field can in be used.</p>
+<p>In the actual file format, three different and mutually exclusive storage options for elements of an extension field are supported:</p>
 
 
 <ul>
-<li><p>First, assuming all elements needed are actually in the corresponding prime field <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>, the integer values (mod <span class="SimpleMath">\(p\)</span>) directly correspond to the values of field elements. This is the case, e.g., with <span class="SimpleMath">\(0,\pm1\)</span> matrices which obey the orthogonality condition already over integers, and retain orthogonality over Z<span class="SimpleMath">\((q)\)</span> with any <span class="SimpleMath">\(q\)</span> (what is more relevant here, the same matrix would work with any prime field). (<em>this is currently not implemented</em>)</p>
+<li><p><code class="code">AdditiveInt</code>: assuming all elements needed lie in the corresponding prime subfield <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>, integer values (mod <span class="SimpleMath">\(p\)</span>) directly correspond to field elements. This is the case, e.g., with <span class="SimpleMath">\(0,\pm 1\)</span> matrices which obey the orthogonality condition already over integers and retain orthogonality over Z<span class="SimpleMath">\((q)\)</span> with any <span class="SimpleMath">\(q\)</span> (the same matrix works with any prime field). When exporting an extension-field matrix whose entries all lie in <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span> and no <code class="code">format</code> option is given, <code class="code">WriteMTXE</code> selects <code class="code">AdditiveInt</code> automatically and omits the polynomial header.</p>
 
 </li>
-</ul>
-
-<ul>
-<li><p>Second option, and the only option currently implemented for extension fields, is to store the powers of the primitive element for each non-zero element in the field, and <span class="SimpleMath">\(-1\)</span> for zero.</p>
+<li><p><code class="code">PowerInt</code>: non-zero field elements are stored as non-negative integer powers of a primitive element <span class="SimpleMath">\(\beta\)</span> (a root of the primitive polynomial specified by <code class="code">PrimitiveP(x):</code>), and <span class="SimpleMath">\(-1\)</span> denotes zero.</p>
 
 </li>
-</ul>
-
-<ul>
-<li><p>Third option, is to take the coefficients of <span class="SimpleMath">\(p\)</span>-ary polynomial <span class="SimpleMath">\(a_0+a_1x+a_2x^2+\ldots +a_{m-1}x^{m-1}\)</span> as digits of a <span class="SimpleMath">\(p\)</span>-ary integer <span class="SimpleMath">\((a_{m-1}a_{m-2}\ldots a_2a_1)_p\)</span>. (<em>this is currently not implemented</em>)</p>
+<li><p><code class="code">VectorInt</code> (the default for extension fields with <span class="SimpleMath">\(m &gt; 1\)</span>): the coefficients of a <span class="SimpleMath">\(p\)</span>-ary polynomial <span class="SimpleMath">\(a_0+a_1 x+a_2 x^2+\ldots +a_{m-1} x^{m-1}\)</span> (evaluated at a root <span class="SimpleMath">\(\beta\)</span> of the header polynomial) are encoded as the digits of a base-<span class="SimpleMath">\(p\)</span> integer <span class="SimpleMath">\((a_{m-1}a_{m-2}\ldots a_1 a_0)_p \in [0, p^m - 1]\)</span>. Integers in <span class="SimpleMath">\([0, p-1]\)</span> represent prime-subfield elements directly, and negative integers are reduced modulo <span class="SimpleMath">\(p\)</span> into <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>, so <code class="code">VectorInt</code> naturally subsumes <code class="code">AdditiveInt</code>. Any monic irreducible degree-<span class="SimpleMath">\(m\)</span> polynomial over <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span> may be used with <code class="code">VectorInt</code>.</p>
 
 </li>
 </ul>
@@ -108,24 +99,15 @@
 
 
 <ul>
-<li><p>With <code class="code">pair=0</code> the matrix elements are stored in the usual order. In this case the MTX header should use the <code class="code">integer</code> type. This is the defailt storage format for stabilizer generator matrices of CSS codes, and also the internal matrix format for single-block matrices accepted by the function <code class="code">DistRandCSS</code>, see Section <a href="chap4_mj.html#X826856C47F9890F3"><span class="RefLink">4.1</span></a>.</p>
+<li><p>With <code class="code">pair=0</code> the matrix elements are stored in the usual order. In this case the MTX header should use the <code class="code">integer</code> (or <code class="code">pattern</code>) type. This is the default storage format for stabilizer generator matrices of CSS codes, and also the internal matrix format for single-block matrices accepted by the function <code class="code">DistRandCSS</code>, see Section <a href="chap4_mj.html#X826856C47F9890F3"><span class="RefLink">4.1</span></a>.</p>
 
 </li>
-</ul>
-
-<ul>
-<li><p>With <code class="code">pair=1</code> the block matrix <span class="SimpleMath">\((A,B)\)</span> is stored with intercalated columns <span class="SimpleMath">\((a_1,b_1,\ldots,a_n,b_n)\)</span>; the MTX header should use the <code class="code">integer</code> type. This is the internal matrix format for two-block matrices accepted by the functions <code class="code">DistRandStab</code> (<a href="chap4_mj.html#X826856C47F9890F3"><span class="RefLink">4.1</span></a>) and <code class="code">WriteMTXE</code> (<a href="chap4_mj.html#X7E4EA2B38128F66B"><span class="RefLink">4.2</span></a>), and returned by <code class="code">ReadMTXE</code> (<a href="chap4_mj.html#X7E4EA2B38128F66B"><span class="RefLink">4.2</span></a>).</p>
+<li><p>With <code class="code">pair=1</code> the block matrix <span class="SimpleMath">\((A,B)\)</span> is stored with intercalated columns <span class="SimpleMath">\((a_1,b_1,\ldots,a_n,b_n)\)</span>; the MTX header should use the <code class="code">integer</code> (or <code class="code">pattern</code>) type. This is the internal matrix format for two-block matrices accepted by the functions <code class="code">DistRandStab</code> (<a href="chap4_mj.html#X826856C47F9890F3"><span class="RefLink">4.1</span></a>) and <code class="code">WriteMTXE</code> (<a href="chap4_mj.html#X7E4EA2B38128F66B"><span class="RefLink">4.2</span></a>), and returned by <code class="code">ReadMTXE</code> (<a href="chap4_mj.html#X7E4EA2B38128F66B"><span class="RefLink">4.2</span></a>).</p>
 
 </li>
-</ul>
-
-<ul>
-<li><p>With <code class="code">pair=2</code> the block matrix <span class="SimpleMath">\((A,B)\)</span> is stored with separated columns <span class="SimpleMath">\((a_1,\ldots,a_n, b_1,\ldots,b_n)\)</span>; the MTX header should also use the <code class="code">integer</code> type.</p>
+<li><p>With <code class="code">pair=2</code> the block matrix <span class="SimpleMath">\((A,B)\)</span> is stored with separated columns <span class="SimpleMath">\((a_1,\ldots,a_n, b_1,\ldots,b_n)\)</span>; the MTX header should also use the <code class="code">integer</code> (or <code class="code">pattern</code>) type.</p>
 
 </li>
-</ul>
-
-<ul>
 <li><p>With <code class="code">pair=3</code> the block matrix <span class="SimpleMath">\((A,B)\)</span> is stored as a complex matrix <span class="SimpleMath">\(A+iB\)</span>, with columns <span class="SimpleMath">\((a_1 + i b_1,\ldots,a_n + i b_n)\)</span>. In this case <code class="code">type=complex</code>, since matrix elements are represented as complex integers.</p>
 
 </li>
@@ -142,66 +124,72 @@
 
 
 <div class="example"><pre>
-%%MatrixMarket matrix coordinate `type` general
+%%MatrixMarket matrix format type symmetry
 </pre></div>
 
-<p>with <code class="code">type</code> either <code class="code">integer</code> or <code class="code">complex</code>.</p>
+<p>where <code class="code">%%MatrixMarket</code> is case-sensitive and the remaining keywords are case-insensitive. While <code class="code">WriteMTXE</code> always produces <code class="code">coordinate</code> <code class="code">general</code> files with <code class="code">type</code> equal to <code class="code">integer</code> or <code class="code">complex</code>, <code class="code">ReadMTXE</code> accepts all compatible NIST MatrixMarket variants:</p>
 
-<p>The second line is optional and specifies the field, the primitive polynomial used (in the case of an extension field), and the storage format of field elements.</p>
+
+<ul>
+<li><p><code class="code">format</code>: <code class="code">coordinate</code> (sparse) or <code class="code">array</code> (dense, column-major order).</p>
+
+</li>
+<li><p><code class="code">type</code>: <code class="code">integer</code>, <code class="code">pattern</code> (implicit entry value <span class="SimpleMath">\(1\)</span>), or <code class="code">complex</code>. The <code class="code">real</code> type is strictly rejected.</p>
+
+</li>
+<li><p><code class="code">symmetry</code>: <code class="code">general</code>, <code class="code">symmetric</code>, <code class="code">skew-symmetric</code>, or <code class="code">hermitian</code>. Non-<code class="code">general</code> matrices must be square and store only lower-triangle entries (<span class="SimpleMath">\(i \ge j\)</span>, or <span class="SimpleMath">\(i &gt; j\)</span> for <code class="code">skew-symmetric</code>); NIST invalid combinations (<code class="code">array</code> with <code class="code">pattern</code>, <code class="code">pattern</code> with <code class="code">skew-symmetric</code> or <code class="code">hermitian</code>, and <code class="code">hermitian</code> with non-<code class="code">complex</code>) are rejected.</p>
+
+</li>
+</ul>
+<p>The second line is optional and may specify <code class="code">Field:</code>, a polynomial keyword (<code class="code">PrimitiveP(x):</code>, <code class="code">IrreducibleP(x):</code>, or <code class="code">Poly(x):</code>) in the case of an extension field, and <code class="code">Format:</code>, in any order:</p>
 
 
 <div class="example"><pre>
- Field: `field` PrimitiveP(x): `polynomial` Format: `format`
+ % Field: field PrimitiveP(x): polynomial Format: format
 </pre></div>
 
-<p>Here the records should be separated by one or more spaces; while <code class="code">field</code>, <code class="code">polynomial</code>, and <code class="code">format</code> <em>should not contain any spaces.</em> Any additional records in this line will be silently ignored.</p>
+<p>Here the records should be separated by one or more spaces, while <code class="code">field</code>, <code class="code">polynomial</code>, and <code class="code">format</code> <em>should not contain any spaces.</em> Duplicate <code class="code">Field:</code>, <code class="code">Format:</code>, or polynomial keywords are rejected; any additional unrecognized tokens on this line are silently ignored.</p>
 
-<p>The <code class="code">field</code> option should specify a valid field, <code class="code">GF(q)</code> or <code class="code">GF(p^m)</code>, where <span class="SimpleMath">\(q&gt;1\)</span> should be a power of the prime <span class="SimpleMath">\(p\)</span>.</p>
+<p>The <code class="code">field</code> option should specify a valid field, <code class="code">Z(p)</code>, <code class="code">GF(q)</code>, or <code class="code">GF(p^m)</code>, where <span class="SimpleMath">\(p\)</span> is a prime and <span class="SimpleMath">\(q &gt; 1\)</span> is a power of a prime <span class="SimpleMath">\(p\)</span>.</p>
 
-<p>The <code class="code">polynomial</code> should be a valid expanded monic polynomial with integer coefficients, with a single independent variable <code class="code">x</code>; it should contain no spaces. An error will be signaled if <code class="code">polynomial</code> is not a valid primitive polynomial of the <code class="code">field</code>. This argument is optional; if not specified, one may assume that the Conway polynomial should be used.</p>
+<p>The <code class="code">polynomial</code> must be a valid expanded monic degree-<span class="SimpleMath">\(m\)</span> polynomial with integer coefficients in the single independent variable <code class="code">x</code>, with no spaces. With <code class="code">PrimitiveP(x):</code>, an error is signaled if <code class="code">polynomial</code> is not a primitive polynomial of degree <span class="SimpleMath">\(m\)</span> over <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>. With <code class="code">IrreducibleP(x):</code> or <code class="code">Poly(x):</code>, any monic irreducible polynomial of degree <span class="SimpleMath">\(m\)</span> over <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span> is accepted for <code class="code">VectorInt</code> and <code class="code">AdditiveInt</code>, while <code class="code">PowerInt</code> strictly requires <code class="code">PrimitiveP(x):</code>. This record is optional; if omitted, the minimal polynomial of <code class="code">PrimitiveRoot(F)</code> (typically the Conway polynomial) is used. For a prime field (<span class="SimpleMath">\(m = 1\)</span>), any polynomial record is silently ignored.</p>
 
-<p>The optional <code class="code">format</code> string should be "AdditiveInt" (the default for prime fields), "PowerInt" (<em>currently</em> the default for extension fields with <span class="SimpleMath">\(m&gt;1\)</span>) or "VectorInt".</p>
+<p>The optional <code class="code">format</code> string must be <code class="code">"AdditiveInt"</code> (the default for prime fields), <code class="code">"VectorInt"</code> (the default for extension fields with <span class="SimpleMath">\(m &gt; 1\)</span>), or <code class="code">"PowerInt"</code>.</p>
 
 
 <ul>
-<li><p><code class="code">AdditiveInt</code> indicates that values listed are expected to be in the corresponding prime field and should be interpreted as integers mod <span class="SimpleMath">\(p\)</span>.</p>
+<li><p><code class="code">AdditiveInt</code> indicates that values listed lie in the corresponding prime subfield <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span> and are interpreted as integers modulo <span class="SimpleMath">\(p\)</span>.</p>
+
+</li>
+<li><p><code class="code">PowerInt</code> indicates that field elements are represented as non-negative integer powers of the primitive element <span class="SimpleMath">\(\beta\)</span>, root of the primitive polynomial, or <span class="SimpleMath">\(-1\)</span> for the zero field element.</p>
+
+</li>
+<li><p><code class="code">VectorInt</code> encodes coefficients of a degree-<span class="SimpleMath">\((m-1)\)</span> <span class="SimpleMath">\(p\)</span>-ary polynomial <span class="SimpleMath">\(\sum_{j=0}^{m-1} a_j \beta^j\)</span> into a base-<span class="SimpleMath">\(p\)</span> integer <span class="SimpleMath">\((a_{m-1}\ldots a_1 a_0)_p \in [0, p^m - 1]\)</span>. Any negative value is taken modulo <span class="SimpleMath">\(p\)</span>, so <span class="SimpleMath">\(-1\)</span> is interpreted as <span class="SimpleMath">\(p-1\)</span>, the additive inverse of the field <span class="SimpleMath">\(1\)</span>.</p>
 
 </li>
 </ul>
-
-<ul>
-<li><p><code class="code">PowerInt</code> indicates that field elements are represented as integers powers of the primitive element, root of the primitive polynomial, or <span class="SimpleMath">\(-1\)</span> for the zero field element.</p>
-
-</li>
-</ul>
-
-<ul>
-<li><p><code class="code">VectorInt</code> corresponds to encoding coefficients of a degree-<span class="SimpleMath">\((m-1)\)</span> <span class="SimpleMath">\(p\)</span>-ary polynomial representing field elements into a <span class="SimpleMath">\(p\)</span>-ary integer. In this notation, any negative value will be taken mod <span class="SimpleMath">\(p\)</span>, thus <span class="SimpleMath">\(-1\)</span> will be interpreted as <span class="SimpleMath">\(p-1\)</span>, the additive inverse of the field <span class="SimpleMath">\(1\)</span>.</p>
-
-</li>
-</ul>
-<p>The primitive polynomial must be written explicitly as <span class="SimpleMath">\(x^m+a_{m-1}*x^{m-1}+\ldots+a_1*x+a_0\)</span>, where the integer coefficients <span class="SimpleMath">\(a_i\)</span> will be interpreted modulo <code class="code">p</code>. <em>The primitive polynomial should not contain any spaces.</em></p>
+<p>The polynomial must be written explicitly as <span class="SimpleMath">\(x^m+a_{m-1}*x^{m-1}+\ldots+a_1*x+a_0\)</span>, where the integer coefficients <span class="SimpleMath">\(a_i\)</span> are interpreted modulo <code class="code">p</code>. <em>The polynomial should not contain any spaces.</em></p>
 
 
 <div class="example"><pre>
-% Field: GF(`q`) PrimitiveP(x): `polynomial` 
+% Field: GF(q) PrimitiveP(x): polynomial Format: format
 </pre></div>
 
-<p>For example, with <span class="SimpleMath">\(q=5^2\)</span>, the Conway polynomial <span class="SimpleMath">\(f_{5,2}(x)=x^2-x+2\)</span>, and the second line can read</p>
+<p>For example, with <span class="SimpleMath">\(q=5^2\)</span>, the Conway polynomial is <span class="SimpleMath">\(f_{5,2}(x)=x^2-x+2\)</span>, and the second line can read</p>
 
 
 <div class="example"><pre>
 % Field: GF(25) PrimitiveP(x): x^2-x+2 Format: PowerInt
 </pre></div>
 
-<p>The following is an equivalent form of the same polynomial and can also be used</p>
+<p>The following uses an equivalent form of the same polynomial with the default <code class="code">VectorInt</code> format:</p>
 
 
 <div class="example"><pre>
-% Field: GF(25) PrimitiveP(x): x^2+4*x+2 
+% Field: GF(25) PrimitiveP(x): x^2+4*x+2
 </pre></div>
 
-<p>The field may be left undefined; by default, it is <span class="SimpleMath">\(\mathop{\rm GF}(2)\)</span>, or it can be specified by hand when reading the matrices. If the primitive polynomial is undefined, it will be assumed that the Conway polynomial used internally by <code class="code">GAP</code> should be used.</p>
+<p>The field may be left undefined; by default, it is <span class="SimpleMath">\(\mathop{\rm GF}(2)\)</span>, or it can be specified via the <code class="code">: field</code> option when reading. If the polynomial is undefined, the minimal polynomial of <code class="code">PrimitiveRoot(F)</code> used internally by <code class="code">GAP</code> is assumed.</p>
 
 <p>Next follows the comment section, with each line either empty or starting with the <code class="code">%</code> symbol:</p>
 
@@ -210,18 +198,18 @@
 % Example of the comment line
 </pre></div>
 
-<p>After the comment section, in agreement with MTX format, goes the line giving the dimensions of the matrix and the number of non-zero elements:</p>
+<p>After the comment section, in agreement with MTX format, goes the line giving the dimensions of the matrix (and, for <code class="code">coordinate</code> format, the number of stored non-zero entries):</p>
 
 
 <div class="example"><pre>
-rows     columns     `(number of non-zero elements)`
+rows     columns     (number of non-zero elements, coordinate format only)
 </pre></div>
 
-<p>Then all non-zero elements are listed as three or four integers according to the <code class="code">type</code>:</p>
+<p>For <code class="code">coordinate</code> format, all stored non-zero entries are listed according to <code class="code">type</code> (<code class="code">i j</code> for <code class="code">pattern</code>, three integers for <code class="code">integer</code>, or four integers for <code class="code">complex</code>). Duplicate coordinate entries at the same <span class="SimpleMath">\((i, j)\)</span> position are summed in the field <span class="SimpleMath">\(F\)</span> (compatible with <code class="code">dist-m4ri</code>), and <code class="code">ReadMTXE</code> emits an <code class="code">InfoWarning</code> reporting the number of duplicated positions and how many summed to zero. For <code class="code">array</code> format, entries are listed one per line in column-major order (<code class="code">element[i,j]</code> for <code class="code">integer</code>, or <code class="code">a[i,j] b[i,j]</code> for <code class="code">complex</code>).</p>
 
 
 <ul>
-<li><p><code class="code">type=integer</code>:</p>
+<li><p><code class="code">type=integer</code> (<code class="code">coordinate</code>):</p>
 
 </li>
 </ul>
@@ -232,7 +220,7 @@ i     j     element[i,j]
 
 
 <ul>
-<li><p><code class="code">type=complex</code>:</p>
+<li><p><code class="code">type=complex</code> (<code class="code">coordinate</code>):</p>
 
 </li>
 </ul>
@@ -247,21 +235,38 @@ i     j     a[i,j]     b[i,j]
 
 <h5>5.1-4 <span class="Heading">Matrix Storage Implementation Details</span></h5>
 
-<p>Neither the <code class="code">WriteMTXE</code> nor <code class="code">ReadMTXE</code> currently support the <code class="code">Format:</code> parameter. Prime field elements are only stored "as is", i.e., as integers to be taken modulo <code class="code">p</code>, while extension field elements are only stored in the <code class="code">PowerInt</code> format, i.e., with the power of the primitive element specified, or "-1" for zero.</p>
+<p>Both <code class="code">WriteMTXE</code> and <code class="code">ReadMTXE</code> support all three encoding formats: <code class="code">AdditiveInt</code>, <code class="code">PowerInt</code>, and <code class="code">VectorInt</code> (controlled by the <code class="code">Format:</code> header record and/or the GAP <code class="code">: format</code> option).</p>
 
-<p>The function <code class="code">WriteMTXE</code> can only save field elements with the primitive polynomial used internally by <code class="code">GAP</code>, i.e., the Conway polynomial.</p>
+<p>When exporting with <code class="code">WriteMTXE</code>:</p>
 
-<p>The function <code class="code">ReadMTXE</code> can read matrix elements specified (in the case of an extension field) with any primitive polynomial as specified in the file.</p>
 
-<p>Given the field <span class="SimpleMath">\(\mathop{\rm GF}(p^m)\)</span> and the primitive polynomial <span class="SimpleMath">\(p(x)\)</span> specified in the file, the function <code class="code">ReadMTXE</code> first checks that the degree of <span class="SimpleMath">\(p(x)\)</span> is indeed <span class="SimpleMath">\(m\)</span> and that it is a primitive polynomial in the corresponding prime field <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>. If either of these tests fail, <code class="code">ReadMTXE</code> produces an error. Otherwise, it will attempt to find the conversion coefficient <span class="SimpleMath">\(c\)</span> such that <span class="SimpleMath">\(\alpha^c\)</span> is a root of <span class="SimpleMath">\(p(x)\)</span>, starting with <span class="SimpleMath">\(c=1\)</span>. When found, the multiplicative inverse <span class="SimpleMath">\(s\)</span> such that <span class="SimpleMath">\(sc\equiv 1\bmod (q-1)\)</span> will be used to convert the elements being read, i.e., for any matrix element <span class="SimpleMath">\(y\)</span> read, <span class="SimpleMath">\(y^s\)</span> will be used instead.</p>
+<ul>
+<li><p>For a prime field (<span class="SimpleMath">\(m = 1\)</span>), the default format is <code class="code">AdditiveInt</code>.</p>
 
-<p>Notice that, unless the Conway polynomial was used (in which case <span class="SimpleMath">\(c=s=1\)</span>, and the conversion is trivial), this search can be slow for large fields, as all integer values in <span class="SimpleMath">\([1,2,\ldots,q-2]\)</span> will be tested sequentially. To help ensure that the correct polynomial is used, it is recommended that orthogonality of matrices be checked.</p>
+</li>
+<li><p>For an extension field (<span class="SimpleMath">\(m &gt; 1\)</span>), if no <code class="code">: format</code> option is given, <code class="code">WriteMTXE</code> automatically chooses <code class="code">AdditiveInt</code> (omitting <code class="code">PrimitiveP(x):</code> from line 2) whenever all matrix entries lie in the prime subfield <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span>, and <code class="code">VectorInt</code> otherwise.</p>
 
+</li>
+<li><p>For <code class="code">VectorInt</code> and <code class="code">PowerInt</code> over an extension field, <code class="code">WriteMTXE</code> encodes entries with respect to <span class="SimpleMath">\(\alpha = \mathrm{PrimitiveRoot}(F)\)</span> and writes its minimal polynomial over <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span> in <code class="code">PrimitiveP(x):</code> (ensuring consistency even for tower fields or fields constructed with non-Conway defining polynomials).</p>
+
+</li>
+</ul>
+<p>When importing with <code class="code">ReadMTXE</code>:</p>
+
+
+<ul>
+<li><p>If no <code class="code">Format:</code> header or <code class="code">: format</code> option is present, <code class="code">ReadMTXE</code> defaults to <code class="code">AdditiveInt</code> for prime fields and <code class="code">VectorInt</code> for extension fields (<span class="SimpleMath">\(m &gt; 1\)</span>). As a safeguard for legacy files written by earlier versions of <strong class="pkg">QDistRnd</strong>, if an extension-field file omits <code class="code">Format:</code> (and no <code class="code">: format</code> option is given) yet contains a comment matching <code class="code">"Powers of GF("</code>, <code class="code">ReadMTXE</code> emits an <code class="code">InfoWarning</code> noting that <code class="code">VectorInt</code> is being used and advising <code class="code">: format := "PowerInt"</code> or <code class="code">Format: PowerInt</code> if <code class="code">PowerInt</code> was intended.</p>
+
+</li>
+<li><p>Given an extension field <span class="SimpleMath">\(F = \mathop{\rm GF}(p^m)\)</span> and a header polynomial <span class="SimpleMath">\(f(x)\)</span>, <code class="code">ReadMTXE</code> verifies that <span class="SimpleMath">\(f(x)\)</span> is monic of degree <span class="SimpleMath">\(m\)</span> over <span class="SimpleMath">\(\mathop{\rm GF}(p)\)</span> and either primitive (for <code class="code">PrimitiveP(x):</code>, required by <code class="code">PowerInt</code>) or irreducible (for <code class="code">IrreducibleP(x):</code> or <code class="code">Poly(x):</code>). If <span class="SimpleMath">\(f(\alpha) = 0\)</span> where <span class="SimpleMath">\(\alpha = \mathrm{PrimitiveRoot}(F)\)</span>, it takes <span class="SimpleMath">\(\beta = \alpha\)</span> directly; otherwise it finds a root <span class="SimpleMath">\(\beta \in F\)</span> via <code class="code">RootsOfUPol(F, f)</code>. Each encoded integer <span class="SimpleMath">\(k\)</span> is then decoded as <span class="SimpleMath">\(\beta^k\)</span> (for <code class="code">PowerInt</code>, with <span class="SimpleMath">\(-1 \mapsto 0\)</span>) or <span class="SimpleMath">\(\sum_{j=0}^{m-1} a_j \beta^j\)</span> where <span class="SimpleMath">\(k = (a_{m-1}\ldots a_0)_p\)</span> (for <code class="code">VectorInt</code>), giving a field isomorphism from <span class="SimpleMath">\(\mathop{\rm GF}(p)[x]/(f(x))\)</span> into <span class="SimpleMath">\(F\)</span>. To verify that the intended polynomial and format were used, it is good practice to check orthogonality of the resulting matrices.</p>
+
+</li>
+</ul>
 <p><a id="X7F2C657F869D90AD" name="X7F2C657F869D90AD"></a></p>
 
 <h4>5.2 <span class="Heading">Example MTXE files</span></h4>
 
-<p>In this section we give two sample MTXE files storing the stabilizer generator matrix of 5-qubit codes.</p>
+<p>In this section we give four sample MTXE files storing the stabilizer generator matrix of 5-qudit codes.</p>
 
 <p>First, matrix (with one redundant linearly-dependent row) stored with <code class="code">type=integer</code> and <code class="code">pair=1</code> (intercalated columns <span class="SimpleMath">\([a_1,b_1,a_2,b_2,\ldots]\)</span>) is presented. Notice that the number of columns is twice the actual length of the code. Even though the field is specified explicitly, this matrix would work with any prime field.</p>
 
@@ -298,7 +303,7 @@ i     j     a[i,j]     b[i,j]
 
 <div class="example"><pre>
 <span class="GAPprompt">gap&gt;</span> <span class="GAPinput">        filedir:=DirectoriesPackageLibrary("QDistRnd","matrices");;</span>
-<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">    lis:=ReadMTXE(Filename(filedir,"n5k1A.mtx" ));;</span>
+<span class="GAPprompt">gap&gt;</span> <span class="GAPinput">    lis:=ReadMTXE(Filename(filedir,"n5k1A.mtx"), 1);;</span>
 <span class="GAPprompt">gap&gt;</span> <span class="GAPinput">    Print("field ",lis[1],"\n");</span>
 field GF(7)
 <span class="GAPprompt">gap&gt;</span> <span class="GAPinput">    dist:=DistRandStab(lis[3],100,0 : field:=lis[1]);</span>
@@ -311,7 +316,7 @@ field GF(7)
 <div class="example"><pre>
 %%MatrixMarket matrix coordinate complex general
 % works with any prime field
-% 5-qubit code generator matrix / normal storage with intercalated cols
+% 5-qubit code generator matrix / complex storage with paired columns
 % [[5,1,3]]_p
 4 5 16
 1 1 1 0
@@ -349,12 +354,12 @@ field GF(17)
 3
 </pre></div>
 
-<p>Finally, the following is an example of a five-qudit code over <span class="SimpleMath">\(\mathop{\rm GF}(2^3)\)</span> constructed by the script <code class="code">examples/cyclic.g</code>.</p>
+<p>Next is an example of a five-qudit code over <span class="SimpleMath">\(\mathop{\rm GF}(2^3)\)</span> constructed by the script <code class="code">examples/cyclic.g</code>, stored in <code class="code">PowerInt</code> format:</p>
 
 
 <div class="example"><pre>
 %%MatrixMarket matrix coordinate complex general
-% Field: GF(2^3) PrimitiveP(x): x^3+x+1
+% Field: GF(2^3) PrimitiveP(x): x^3+x+1 Format: PowerInt
 % code [[5,1,3]]_8
 % cyclic w=4 x^6+Z(2^3)^4*x^5+Z(2^3)^4*x^3+Z(2)^0
 % Powers of GF(8) primitive element and -1 for Zero are given
@@ -379,6 +384,38 @@ field GF(17)
 5 2 -1 4
 5 3 0 -1
 5 5 0 -1
+</pre></div>
+
+<p>Finally, here is the same <span class="SimpleMath">\([[5,1,3]]_8\)</span> code stored in the default <code class="code">VectorInt</code> format (since <span class="SimpleMath">\(\alpha^3 = \alpha + 1\)</span> over <span class="SimpleMath">\(\mathop{\rm GF}(2)\)</span>, we have <span class="SimpleMath">\(1 = (001)_2 = 1\)</span> and <span class="SimpleMath">\(\alpha^4 = \alpha^2 + \alpha = (110)_2 = 6\)</span>):</p>
+
+
+<div class="example"><pre>
+%%MatrixMarket matrix coordinate complex general
+% Field: GF(2^3) PrimitiveP(x): x^3+x+1 Format: VectorInt
+% code [[5,1,3]]_8
+% cyclic w=4 x^6+Z(2^3)^4*x^5+Z(2^3)^4*x^3+Z(2)^0
+% Base-2 polynomial integers for GF(2^3) are given
+5 5 20
+1 1 1 0
+1 2 0 6
+1 3 0 6
+1 4 1 0
+2 2 1 0
+2 3 0 6
+2 4 0 6
+2 5 1 0
+3 1 1 0
+3 3 1 0
+3 4 0 6
+3 5 0 6
+4 1 0 6
+4 2 1 0
+4 4 1 0
+4 5 0 6
+5 1 0 6
+5 2 0 6
+5 3 1 0
+5 5 1 0
 </pre></div>
 
 

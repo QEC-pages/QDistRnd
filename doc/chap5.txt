@@ -27,32 +27,42 @@
         irreducible  polynomial  with  coefficients in the corresponding prime
         field  [23X\mathop{\rm GF}(p)[123X, with the property that the smallest integer
         [23Xn[123X  such  that  [23Xf(x)[123X  divides  [23Xx^n-1[123X  is  [23Xn=p^m-1[123X. Alternatively, field
-        elements  can  be  represented  as [23Xp[123X-ary polynomials modulo the chosen
-        primitive polynomial [23Xf(x)[123X.[133X
+        elements can be represented as [23Xp[123X-ary polynomials modulo a chosen monic
+        irreducible polynomial [23Xf(x)[123X of degree [23Xm[123X over [23X\mathop{\rm GF}(p)[123X (which
+        must  be primitive when representing elements as powers of a primitive
+        root, [10XPowerInt[110X).[133X
   
-  [33X[0;0YEither  definition  requires  that the primitive polynomial be specified. By
-  default,  GAP  uses  Conway  polynomials  to  represent  field elements. For
-  details, as well as a large collection of Conway polynomials, please see the
-  web page maintained by Frank Luebeck [L\t21].[133X
+  [33X[0;0YEither   representation  requires  that  the  defining  polynomial  [23Xf(x)[123X  be
+  specified.  By  default,  GAP  uses  Conway  polynomials  to represent field
+  elements.  For details, as well as a large collection of Conway polynomials,
+  please see the web page maintained by Frank Lübeck [Lüb21].[133X
   
   [33X[0;0YIn  the  actual  file format, three different and mutually exclusive storage
-  options for elements of an extension field can in be used.[133X
+  options for elements of an extension field are supported:[133X
   
-  [30X    [33X[0;6YFirst,  assuming all elements needed are actually in the corresponding
-        prime  field  [23X\mathop{\rm  GF}(p)[123X, the integer values (mod [23Xp[123X) directly
-        correspond  to  the  values of field elements. This is the case, e.g.,
-        with  [23X0,\pm1[123X  matrices  which obey the orthogonality condition already
-        over  integers, and retain orthogonality over Z[23X(q)[123X with any [23Xq[123X (what is
-        more  relevant here, the same matrix would work with any prime field).
-        ([13Xthis is currently not implemented[113X)[133X
+  [30X    [33X[0;6Y[10XAdditiveInt[110X:  assuming  all  elements  needed lie in the corresponding
+        prime  subfield  [23X\mathop{\rm  GF}(p)[123X,  integer values (mod [23Xp[123X) directly
+        correspond  to  field  elements.  This is the case, e.g., with [23X0,\pm 1[123X
+        matrices  which obey the orthogonality condition already over integers
+        and  retain  orthogonality over Z[23X(q)[123X with any [23Xq[123X (the same matrix works
+        with  any prime field). When exporting an extension-field matrix whose
+        entries  all  lie in [23X\mathop{\rm GF}(p)[123X and no [10Xformat[110X option is given,
+        [10XWriteMTXE[110X  selects  [10XAdditiveInt[110X automatically and omits the polynomial
+        header.[133X
   
-  [30X    [33X[0;6YSecond option, and the only option currently implemented for extension
-        fields,  is  to  store  the  powers  of the primitive element for each
-        non-zero element in the field, and [23X-1[123X for zero.[133X
+  [30X    [33X[0;6Y[10XPowerInt[110X:  non-zero  field elements are stored as non-negative integer
+        powers  of  a  primitive  element  [23X\beta[123X  (a  root  of  the  primitive
+        polynomial specified by [10XPrimitiveP(x):[110X), and [23X-1[123X denotes zero.[133X
   
-  [30X    [33X[0;6YThird  option,  is  to  take  the  coefficients  of  [23Xp[123X-ary  polynomial
-        [23Xa_0+a_1x+a_2x^2+\ldots  +a_{m-1}x^{m-1}[123X  as  digits of a [23Xp[123X-ary integer
-        [23X(a_{m-1}a_{m-2}\ldots a_2a_1)_p[123X. ([13Xthis is currently not implemented[113X)[133X
+  [30X    [33X[0;6Y[10XVectorInt[110X  (the  default  for  extension  fields  with  [23Xm  >  1[123X):  the
+        coefficients  of  a [23Xp[123X-ary polynomial [23Xa_0+a_1 x+a_2 x^2+\ldots +a_{m-1}
+        x^{m-1}[123X  (evaluated  at  a  root  [23X\beta[123X  of the header polynomial) are
+        encoded  as  the  digits of a base-[23Xp[123X integer [23X(a_{m-1}a_{m-2}\ldots a_1
+        a_0)_p \in [0, p^m - 1][123X. Integers in [23X[0, p-1][123X represent prime-subfield
+        elements  directly,  and  negative  integers are reduced modulo [23Xp[123X into
+        [23X\mathop{\rm  GF}(p)[123X,  so [10XVectorInt[110X naturally subsumes [10XAdditiveInt[110X. Any
+        monic  irreducible  degree-[23Xm[123X polynomial over [23X\mathop{\rm GF}(p)[123X may be
+        used with [10XVectorInt[110X.[133X
   
   
   [1X5.1-2 [33X[0;0YMatrix storage format[133X[101X
@@ -80,20 +90,20 @@
   function [10XReadMTXE[110X and required in [10XWriteMTXE[110X.[133X
   
   [30X    [33X[0;6YWith [10Xpair=0[110X the matrix elements are stored in the usual order. In this
-        case  the  MTX header should use the [10Xinteger[110X type. This is the defailt
-        storage  format  for  stabilizer  generator matrices of CSS codes, and
-        also  the internal matrix format for single-block matrices accepted by
-        the function [10XDistRandCSS[110X, see Section [14X4.1[114X.[133X
+        case  the MTX header should use the [10Xinteger[110X (or [10Xpattern[110X) type. This is
+        the  default  storage  format for stabilizer generator matrices of CSS
+        codes,  and  also the internal matrix format for single-block matrices
+        accepted by the function [10XDistRandCSS[110X, see Section [14X4.1[114X.[133X
   
   [30X    [33X[0;6YWith [10Xpair=1[110X the block matrix [23X(A,B)[123X is stored with intercalated columns
-        [23X(a_1,b_1,\ldots,a_n,b_n)[123X;  the MTX header should use the [10Xinteger[110X type.
-        This  is the internal matrix format for two-block matrices accepted by
-        the  functions [10XDistRandStab[110X ([14X4.1[114X) and [10XWriteMTXE[110X ([14X4.2[114X), and returned by
-        [10XReadMTXE[110X ([14X4.2[114X).[133X
+        [23X(a_1,b_1,\ldots,a_n,b_n)[123X;  the  MTX  header should use the [10Xinteger[110X (or
+        [10Xpattern[110X)  type.  This  is  the  internal  matrix  format for two-block
+        matrices  accepted  by  the functions [10XDistRandStab[110X ([14X4.1[114X) and [10XWriteMTXE[110X
+        ([14X4.2[114X), and returned by [10XReadMTXE[110X ([14X4.2[114X).[133X
   
   [30X    [33X[0;6YWith  [10Xpair=2[110X  the  block matrix [23X(A,B)[123X is stored with separated columns
         [23X(a_1,\ldots,a_n,  b_1,\ldots,b_n)[123X;  the MTX header should also use the
-        [10Xinteger[110X type.[133X
+        [10Xinteger[110X (or [10Xpattern[110X) type.[133X
   
   [30X    [33X[0;6YWith [10Xpair=3[110X the block matrix [23X(A,B)[123X is stored as a complex matrix [23XA+iB[123X,
         with  columns  [23X(a_1  +  i  b_1,\ldots,a_n  +  i  b_n)[123X.  In  this  case
@@ -113,75 +123,94 @@
   [33X[0;0YThe first line must have the following form:[133X
   
   [4X[32X  Code  [32X[104X
-    [4X%%MatrixMarket matrix coordinate `type` general[104X
+    [4X%%MatrixMarket matrix format type symmetry[104X
   [4X[32X[104X
   
-  [33X[0;0Ywith [10Xtype[110X either [10Xinteger[110X or [10Xcomplex[110X.[133X
+  [33X[0;0Ywhere  [10X%%MatrixMarket[110X  is  case-sensitive  and  the  remaining  keywords are
+  case-insensitive.  While  [10XWriteMTXE[110X always produces [10Xcoordinate[110X [10Xgeneral[110X files
+  with  [10Xtype[110X equal to [10Xinteger[110X or [10Xcomplex[110X, [10XReadMTXE[110X accepts all compatible NIST
+  MatrixMarket variants:[133X
   
-  [33X[0;0YThe  second  line  is  optional  and  specifies  the  field,  the  primitive
-  polynomial  used (in the case of an extension field), and the storage format
-  of field elements.[133X
+  [30X    [33X[0;6Y[10Xformat[110X: [10Xcoordinate[110X (sparse) or [10Xarray[110X (dense, column-major order).[133X
+  
+  [30X    [33X[0;6Y[10Xtype[110X:  [10Xinteger[110X, [10Xpattern[110X (implicit entry value [23X1[123X), or [10Xcomplex[110X. The [10Xreal[110X
+        type is strictly rejected.[133X
+  
+  [30X    [33X[0;6Y[10Xsymmetry[110X:    [10Xgeneral[110X,   [10Xsymmetric[110X,   [10Xskew-symmetric[110X,   or   [10Xhermitian[110X.
+        Non-[10Xgeneral[110X  matrices  must  be  square  and store only lower-triangle
+        entries  ([23Xi  \ge  j[123X,  or  [23Xi  >  j[123X  for  [10Xskew-symmetric[110X);  NIST invalid
+        combinations  ([10Xarray[110X  with  [10Xpattern[110X,  [10Xpattern[110X  with  [10Xskew-symmetric[110X or
+        [10Xhermitian[110X, and [10Xhermitian[110X with non-[10Xcomplex[110X) are rejected.[133X
+  
+  [33X[0;0YThe  second  line  is  optional and may specify [10XField:[110X, a polynomial keyword
+  ([10XPrimitiveP(x):[110X,  [10XIrreducibleP(x):[110X, or [10XPoly(x):[110X) in the case of an extension
+  field, and [10XFormat:[110X, in any order:[133X
   
   [4X[32X  Code  [32X[104X
-    [4X Field: `field` PrimitiveP(x): `polynomial` Format: `format`[104X
+    [4X % Field: field PrimitiveP(x): polynomial Format: format[104X
   [4X[32X[104X
   
-  [33X[0;0YHere  the  records  should  be separated by one or more spaces; while [10Xfield[110X,
-  [10Xpolynomial[110X, and [10Xformat[110X [13Xshould not contain any spaces.[113X Any additional records
-  in this line will be silently ignored.[133X
+  [33X[0;0YHere  the  records  should  be separated by one or more spaces, while [10Xfield[110X,
+  [10Xpolynomial[110X,  and  [10Xformat[110X  [13Xshould  not  contain any spaces.[113X Duplicate [10XField:[110X,
+  [10XFormat:[110X,  or  polynomial  keywords are rejected; any additional unrecognized
+  tokens on this line are silently ignored.[133X
   
-  [33X[0;0YThe  [10Xfield[110X  option should specify a valid field, [10XGF(q)[110X or [10XGF(p^m)[110X, where [23Xq>1[123X
-  should be a power of the prime [23Xp[123X.[133X
+  [33X[0;0YThe  [10Xfield[110X  option  should  specify  a valid field, [10XZ(p)[110X, [10XGF(q)[110X, or [10XGF(p^m)[110X,
+  where [23Xp[123X is a prime and [23Xq > 1[123X is a power of a prime [23Xp[123X.[133X
   
-  [33X[0;0YThe  [10Xpolynomial[110X  should  be  a  valid expanded monic polynomial with integer
-  coefficients,  with  a  single  independent variable [10Xx[110X; it should contain no
-  spaces.  An  error  will  be signaled if [10Xpolynomial[110X is not a valid primitive
-  polynomial  of  the  [10Xfield[110X. This argument is optional; if not specified, one
-  may assume that the Conway polynomial should be used.[133X
+  [33X[0;0YThe  [10Xpolynomial[110X  must  be  a  valid  expanded monic degree-[23Xm[123X polynomial with
+  integer  coefficients  in the single independent variable [10Xx[110X, with no spaces.
+  With  [10XPrimitiveP(x):[110X,  an error is signaled if [10Xpolynomial[110X is not a primitive
+  polynomial  of  degree  [23Xm[123X  over [23X\mathop{\rm GF}(p)[123X. With [10XIrreducibleP(x):[110X or
+  [10XPoly(x):[110X,  any  monic  irreducible  polynomial  of degree [23Xm[123X over [23X\mathop{\rm
+  GF}(p)[123X  is  accepted  for [10XVectorInt[110X and [10XAdditiveInt[110X, while [10XPowerInt[110X strictly
+  requires  [10XPrimitiveP(x):[110X.  This  record is optional; if omitted, the minimal
+  polynomial  of  [10XPrimitiveRoot(F)[110X  (typically the Conway polynomial) is used.
+  For a prime field ([23Xm = 1[123X), any polynomial record is silently ignored.[133X
   
-  [33X[0;0YThe  optional  [10Xformat[110X  string should be "AdditiveInt" (the default for prime
-  fields), "PowerInt" ([13Xcurrently[113X the default for extension fields with [23Xm>1[123X) or
-  "VectorInt".[133X
+  [33X[0;0YThe  optional  [10Xformat[110X  string  must  be [10X"AdditiveInt"[110X (the default for prime
+  fields),  [10X"VectorInt"[110X  (the  default  for  extension  fields with [23Xm > 1[123X), or
+  [10X"PowerInt"[110X.[133X
   
-  [30X    [33X[0;6Y[10XAdditiveInt[110X  indicates  that  values  listed are expected to be in the
-        corresponding prime field and should be interpreted as integers mod [23Xp[123X.[133X
+  [30X    [33X[0;6Y[10XAdditiveInt[110X  indicates  that  values  listed  lie in the corresponding
+        prime  subfield  [23X\mathop{\rm  GF}(p)[123X  and  are interpreted as integers
+        modulo [23Xp[123X.[133X
   
-  [30X    [33X[0;6Y[10XPowerInt[110X  indicates  that  field  elements are represented as integers
-        powers  of the primitive element, root of the primitive polynomial, or
-        [23X-1[123X for the zero field element.[133X
+  [30X    [33X[0;6Y[10XPowerInt[110X indicates that field elements are represented as non-negative
+        integer  powers  of the primitive element [23X\beta[123X, root of the primitive
+        polynomial, or [23X-1[123X for the zero field element.[133X
   
-  [30X    [33X[0;6Y[10XVectorInt[110X corresponds to encoding coefficients of a degree-[23X(m-1)[123X [23Xp[123X-ary
-        polynomial  representing  field elements into a [23Xp[123X-ary integer. In this
-        notation,  any  negative  value  will  be taken mod [23Xp[123X, thus [23X-1[123X will be
-        interpreted as [23Xp-1[123X, the additive inverse of the field [23X1[123X.[133X
+  [30X    [33X[0;6Y[10XVectorInt[110X  encodes  coefficients  of  a  degree-[23X(m-1)[123X [23Xp[123X-ary polynomial
+        [23X\sum_{j=0}^{m-1}  a_j \beta^j[123X into a base-[23Xp[123X integer [23X(a_{m-1}\ldots a_1
+        a_0)_p  \in  [0, p^m - 1][123X. Any negative value is taken modulo [23Xp[123X, so [23X-1[123X
+        is interpreted as [23Xp-1[123X, the additive inverse of the field [23X1[123X.[133X
   
-  [33X[0;0YThe     primitive    polynomial    must    be    written    explicitly    as
-  [23Xx^m+a_{m-1}*x^{m-1}+\ldots+a_1*x+a_0[123X,  where  the  integer  coefficients [23Xa_i[123X
-  will  be  interpreted  modulo [10Xp[110X. [13XThe primitive polynomial should not contain
-  any spaces.[113X[133X
+  [33X[0;0YThe       polynomial       must      be      written      explicitly      as
+  [23Xx^m+a_{m-1}*x^{m-1}+\ldots+a_1*x+a_0[123X, where the integer coefficients [23Xa_i[123X are
+  interpreted modulo [10Xp[110X. [13XThe polynomial should not contain any spaces.[113X[133X
   
   [4X[32X  Code  [32X[104X
-    [4X% Field: GF(`q`) PrimitiveP(x): `polynomial` [104X
+    [4X% Field: GF(q) PrimitiveP(x): polynomial Format: format[104X
   [4X[32X[104X
   
-  [33X[0;0YFor  example,  with [23Xq=5^2[123X, the Conway polynomial [23Xf_{5,2}(x)=x^2-x+2[123X, and the
-  second line can read[133X
+  [33X[0;0YFor  example,  with  [23Xq=5^2[123X, the Conway polynomial is [23Xf_{5,2}(x)=x^2-x+2[123X, and
+  the second line can read[133X
   
   [4X[32X  Code  [32X[104X
     [4X% Field: GF(25) PrimitiveP(x): x^2-x+2 Format: PowerInt[104X
   [4X[32X[104X
   
-  [33X[0;0YThe  following  is an equivalent form of the same polynomial and can also be
-  used[133X
+  [33X[0;0YThe  following  uses  an  equivalent  form  of  the same polynomial with the
+  default [10XVectorInt[110X format:[133X
   
   [4X[32X  Code  [32X[104X
-    [4X% Field: GF(25) PrimitiveP(x): x^2+4*x+2 [104X
+    [4X% Field: GF(25) PrimitiveP(x): x^2+4*x+2[104X
   [4X[32X[104X
   
   [33X[0;0YThe field may be left undefined; by default, it is [23X\mathop{\rm GF}(2)[123X, or it
-  can  be  specified  by  hand  when  reading  the  matrices. If the primitive
-  polynomial  is undefined, it will be assumed that the Conway polynomial used
-  internally by [10XGAP[110X should be used.[133X
+  can  be  specified via the [10X: field[110X option when reading. If the polynomial is
+  undefined, the minimal polynomial of [10XPrimitiveRoot(F)[110X used internally by [10XGAP[110X
+  is assumed.[133X
   
   [33X[0;0YNext  follows  the  comment section, with each line either empty or starting
   with the [10X%[110X symbol:[133X
@@ -191,22 +220,28 @@
   [4X[32X[104X
   
   [33X[0;0YAfter  the  comment  section,  in  agreement  with MTX format, goes the line
-  giving the dimensions of the matrix and the number of non-zero elements:[133X
+  giving  the dimensions of the matrix (and, for [10Xcoordinate[110X format, the number
+  of stored non-zero entries):[133X
   
   [4X[32X  Code  [32X[104X
-    [4Xrows     columns     `(number of non-zero elements)`[104X
+    [4Xrows     columns     (number of non-zero elements, coordinate format only)[104X
   [4X[32X[104X
   
-  [33X[0;0YThen all non-zero elements are listed as three or four integers according to
-  the [10Xtype[110X:[133X
+  [33X[0;0YFor  [10Xcoordinate[110X  format, all stored non-zero entries are listed according to
+  [10Xtype[110X  ([10Xi  j[110X  for  [10Xpattern[110X,  three integers for [10Xinteger[110X, or four integers for
+  [10Xcomplex[110X).  Duplicate  coordinate  entries  at  the  same [23X(i, j)[123X position are
+  summed  in  the  field  [23XF[123X (compatible with [10Xdist-m4ri[110X), and [10XReadMTXE[110X emits an
+  [10XInfoWarning[110X reporting the number of duplicated positions and how many summed
+  to  zero.  For [10Xarray[110X format, entries are listed one per line in column-major
+  order ([10Xelement[i,j][110X for [10Xinteger[110X, or [10Xa[i,j] b[i,j][110X for [10Xcomplex[110X).[133X
   
-  [30X    [33X[0;6Y[10Xtype=integer[110X:[133X
+  [30X    [33X[0;6Y[10Xtype=integer[110X ([10Xcoordinate[110X):[133X
   
   [4X[32X  Code  [32X[104X
     [4Xi     j     element[i,j][104X
   [4X[32X[104X
   
-  [30X    [33X[0;6Y[10Xtype=complex[110X:[133X
+  [30X    [33X[0;6Y[10Xtype=complex[110X ([10Xcoordinate[110X):[133X
   
   [4X[32X  Code  [32X[104X
     [4Xi     j     a[i,j]     b[i,j][104X
@@ -218,39 +253,54 @@
   
   [1X5.1-4 [33X[0;0YMatrix Storage Implementation Details[133X[101X
   
-  [33X[0;0YNeither  the [10XWriteMTXE[110X nor [10XReadMTXE[110X currently support the [10XFormat:[110X parameter.
-  Prime  field elements are only stored "as is", i.e., as integers to be taken
-  modulo  [10Xp[110X,  while  extension  field elements are only stored in the [10XPowerInt[110X
-  format, i.e., with the power of the primitive element specified, or "-1" for
-  zero.[133X
+  [33X[0;0YBoth [10XWriteMTXE[110X and [10XReadMTXE[110X support all three encoding formats: [10XAdditiveInt[110X,
+  [10XPowerInt[110X,  and [10XVectorInt[110X (controlled by the [10XFormat:[110X header record and/or the
+  GAP [10X: format[110X option).[133X
   
-  [33X[0;0YThe  function  [10XWriteMTXE[110X  can  only  save  field elements with the primitive
-  polynomial used internally by [10XGAP[110X, i.e., the Conway polynomial.[133X
+  [33X[0;0YWhen exporting with [10XWriteMTXE[110X:[133X
   
-  [33X[0;0YThe  function [10XReadMTXE[110X can read matrix elements specified (in the case of an
-  extension field) with any primitive polynomial as specified in the file.[133X
+  [30X    [33X[0;6YFor a prime field ([23Xm = 1[123X), the default format is [10XAdditiveInt[110X.[133X
   
-  [33X[0;0YGiven  the  field  [23X\mathop{\rm  GF}(p^m)[123X  and  the primitive polynomial [23Xp(x)[123X
-  specified in the file, the function [10XReadMTXE[110X first checks that the degree of
-  [23Xp(x)[123X  is indeed [23Xm[123X and that it is a primitive polynomial in the corresponding
-  prime  field  [23X\mathop{\rm  GF}(p)[123X.  If  either of these tests fail, [10XReadMTXE[110X
-  produces  an  error.  Otherwise,  it  will  attempt  to  find the conversion
-  coefficient  [23Xc[123X such that [23X\alpha^c[123X is a root of [23Xp(x)[123X, starting with [23Xc=1[123X. When
-  found,  the multiplicative inverse [23Xs[123X such that [23Xsc\equiv 1\bmod (q-1)[123X will be
-  used  to  convert  the  elements  being read, i.e., for any matrix element [23Xy[123X
-  read, [23Xy^s[123X will be used instead.[133X
+  [30X    [33X[0;6YFor  an  extension  field  ([23Xm  >  1[123X),  if no [10X: format[110X option is given,
+        [10XWriteMTXE[110X  automatically  chooses [10XAdditiveInt[110X (omitting [10XPrimitiveP(x):[110X
+        from  line  2)  whenever  all matrix entries lie in the prime subfield
+        [23X\mathop{\rm GF}(p)[123X, and [10XVectorInt[110X otherwise.[133X
   
-  [33X[0;0YNotice that, unless the Conway polynomial was used (in which case [23Xc=s=1[123X, and
-  the conversion is trivial), this search can be slow for large fields, as all
-  integer  values  in  [23X[1,2,\ldots,q-2][123X  will  be tested sequentially. To help
-  ensure  that  the  correct  polynomial  is  used,  it  is  recommended  that
-  orthogonality of matrices be checked.[133X
+  [30X    [33X[0;6YFor  [10XVectorInt[110X and [10XPowerInt[110X over an extension field, [10XWriteMTXE[110X encodes
+        entries  with respect to [23X\alpha = \mathrm{PrimitiveRoot}(F)[123X and writes
+        its  minimal  polynomial  over  [23X\mathop{\rm  GF}(p)[123X  in [10XPrimitiveP(x):[110X
+        (ensuring consistency even for tower fields or fields constructed with
+        non-Conway defining polynomials).[133X
+  
+  [33X[0;0YWhen importing with [10XReadMTXE[110X:[133X
+  
+  [30X    [33X[0;6YIf  no [10XFormat:[110X header or [10X: format[110X option is present, [10XReadMTXE[110X defaults
+        to  [10XAdditiveInt[110X for prime fields and [10XVectorInt[110X for extension fields ([23Xm
+        >  1[123X).  As a safeguard for legacy files written by earlier versions of
+        [5XQDistRnd[105X,  if  an  extension-field file omits [10XFormat:[110X (and no [10X: format[110X
+        option  is  given)  yet  contains  a comment matching [10X"Powers of GF("[110X,
+        [10XReadMTXE[110X  emits an [10XInfoWarning[110X noting that [10XVectorInt[110X is being used and
+        advising  [10X:  format  := "PowerInt"[110X or [10XFormat: PowerInt[110X if [10XPowerInt[110X was
+        intended.[133X
+  
+  [30X    [33X[0;6YGiven  an  extension  field  [23XF  =  \mathop{\rm  GF}(p^m)[123X  and a header
+        polynomial [23Xf(x)[123X, [10XReadMTXE[110X verifies that [23Xf(x)[123X is monic of degree [23Xm[123X over
+        [23X\mathop{\rm  GF}(p)[123X and either primitive (for [10XPrimitiveP(x):[110X, required
+        by  [10XPowerInt[110X)  or  irreducible  (for [10XIrreducibleP(x):[110X or [10XPoly(x):[110X). If
+        [23Xf(\alpha) = 0[123X where [23X\alpha = \mathrm{PrimitiveRoot}(F)[123X, it takes [23X\beta
+        =  \alpha[123X  directly;  otherwise  it  finds  a  root  [23X\beta  \in  F[123X via
+        [10XRootsOfUPol(F,  f)[110X.  Each encoded integer [23Xk[123X is then decoded as [23X\beta^k[123X
+        (for  [10XPowerInt[110X,  with  [23X-1  \mapsto  0[123X) or [23X\sum_{j=0}^{m-1} a_j \beta^j[123X
+        where  [23Xk  =  (a_{m-1}\ldots  a_0)_p[123X  (for  [10XVectorInt[110X),  giving a field
+        isomorphism  from  [23X\mathop{\rm GF}(p)[x]/(f(x))[123X into [23XF[123X. To verify that
+        the  intended  polynomial and format were used, it is good practice to
+        check orthogonality of the resulting matrices.[133X
   
   
   [1X5.2 [33X[0;0YExample MTXE files[133X[101X
   
-  [33X[0;0YIn  this  section  we  give  two  sample  MTXE  files storing the stabilizer
-  generator matrix of 5-qubit codes.[133X
+  [33X[0;0YIn  this  section  we  give  four  sample  MTXE files storing the stabilizer
+  generator matrix of 5-qudit codes.[133X
   
   [33X[0;0YFirst,  matrix  (with  one  redundant  linearly-dependent  row)  stored with
   [10Xtype=integer[110X  and  [10Xpair=1[110X (intercalated columns [23X[a_1,b_1,a_2,b_2,\ldots][123X) is
@@ -290,7 +340,7 @@
   
   [4X[32X  Example  [32X[104X
     [4X[25Xgap>[125X [27X        filedir:=DirectoriesPackageLibrary("QDistRnd","matrices");;[127X[104X
-    [4X[25Xgap>[125X [27X    lis:=ReadMTXE(Filename(filedir,"n5k1A.mtx" ));;[127X[104X
+    [4X[25Xgap>[125X [27X    lis:=ReadMTXE(Filename(filedir,"n5k1A.mtx"), 1);;[127X[104X
     [4X[25Xgap>[125X [27X    Print("field ",lis[1],"\n");[127X[104X
     [4X[28Xfield GF(7)[128X[104X
     [4X[25Xgap>[125X [27X    dist:=DistRandStab(lis[3],100,0 : field:=lis[1]);[127X[104X
@@ -304,7 +354,7 @@
   [4X[32X  Code  [32X[104X
     [4X%%MatrixMarket matrix coordinate complex general[104X
     [4X% works with any prime field[104X
-    [4X% 5-qubit code generator matrix / normal storage with intercalated cols[104X
+    [4X% 5-qubit code generator matrix / complex storage with paired columns[104X
     [4X% [[5,1,3]]_p[104X
     [4X4 5 16[104X
     [4X1 1 1 0[104X
@@ -343,12 +393,12 @@
     [4X[28X3[128X[104X
   [4X[32X[104X
   
-  [33X[0;0YFinally,  the  following is an example of a five-qudit code over [23X\mathop{\rm
-  GF}(2^3)[123X constructed by the script [10Xexamples/cyclic.g[110X.[133X
+  [33X[0;0YNext   is  an  example  of  a  five-qudit  code  over  [23X\mathop{\rm  GF}(2^3)[123X
+  constructed by the script [10Xexamples/cyclic.g[110X, stored in [10XPowerInt[110X format:[133X
   
   [4X[32X  Code  [32X[104X
     [4X%%MatrixMarket matrix coordinate complex general[104X
-    [4X% Field: GF(2^3) PrimitiveP(x): x^3+x+1[104X
+    [4X% Field: GF(2^3) PrimitiveP(x): x^3+x+1 Format: PowerInt[104X
     [4X% code [[5,1,3]]_8[104X
     [4X% cyclic w=4 x^6+Z(2^3)^4*x^5+Z(2^3)^4*x^3+Z(2)^0[104X
     [4X% Powers of GF(8) primitive element and -1 for Zero are given[104X
@@ -373,5 +423,38 @@
     [4X5 2 -1 4[104X
     [4X5 3 0 -1[104X
     [4X5 5 0 -1[104X
+  [4X[32X[104X
+  
+  [33X[0;0YFinally,  here  is the same [23X[[5,1,3]]_8[123X code stored in the default [10XVectorInt[110X
+  format  (since  [23X\alpha^3  =  \alpha + 1[123X over [23X\mathop{\rm GF}(2)[123X, we have [23X1 =
+  (001)_2 = 1[123X and [23X\alpha^4 = \alpha^2 + \alpha = (110)_2 = 6[123X):[133X
+  
+  [4X[32X  Code  [32X[104X
+    [4X%%MatrixMarket matrix coordinate complex general[104X
+    [4X% Field: GF(2^3) PrimitiveP(x): x^3+x+1 Format: VectorInt[104X
+    [4X% code [[5,1,3]]_8[104X
+    [4X% cyclic w=4 x^6+Z(2^3)^4*x^5+Z(2^3)^4*x^3+Z(2)^0[104X
+    [4X% Base-2 polynomial integers for GF(2^3) are given[104X
+    [4X5 5 20[104X
+    [4X1 1 1 0[104X
+    [4X1 2 0 6[104X
+    [4X1 3 0 6[104X
+    [4X1 4 1 0[104X
+    [4X2 2 1 0[104X
+    [4X2 3 0 6[104X
+    [4X2 4 0 6[104X
+    [4X2 5 1 0[104X
+    [4X3 1 1 0[104X
+    [4X3 3 1 0[104X
+    [4X3 4 0 6[104X
+    [4X3 5 0 6[104X
+    [4X4 1 0 6[104X
+    [4X4 2 1 0[104X
+    [4X4 4 1 0[104X
+    [4X4 5 0 6[104X
+    [4X5 1 0 6[104X
+    [4X5 2 0 6[104X
+    [4X5 3 1 0[104X
+    [4X5 5 1 0[104X
   [4X[32X[104X
   

@@ -32,7 +32,7 @@
     [4X[25X>[125X [27X        "% The 5-qubit code [[5,1,3]]_3",[127X[104X
     [4X[25X>[125X [27X        "% Generated from h(x)=1+x^3-x^5-x^6",[127X[104X
     [4X[25X>[125X [27X        "% Example from the QDistRnd GAP package"   : field:=F);;[127X[104X
-    [4X[25Xgap>[125X [27Xlis:=ReadMTXE(tmp_file_name);;  # Filename(filedir,"n5_q3_complex.mtx")[127X[104X
+    [4X[25Xgap>[125X [27Xlis:=ReadMTXE(tmp_file_name);;[127X[104X
     [4X[25Xgap>[125X [27Xlis[1]; # the field [127X[104X
     [4X[28XGF(3)[128X[104X
     [4X[25Xgap>[125X [27Xlis[2]; # converted to `pair=1`[127X[104X
@@ -52,12 +52,13 @@
   where  the  [10Xpair[110X  parameter describes the ordering of columns in the matrix,
   see  [14X5[114X. Notice that a [10Xpair=2[110X or [10Xpair=3[110X matrix is always converted to [10Xpair=1[110X,
   i.e.,  with  [23X2n[123X intercalated columns [23X(a_1,b_1,a_2,b_2,\ldots)[123X. The remaining
-  portion  is  the  list of comments. Notice that the 1st and the last comment
-  lines have been added automatically.[133X
+  portion  is  the  list of comments. Notice that the [10X% Field:[110X header line has
+  been  parsed  into  [10Xlis[1][110X  and stripped from [10Xlis[4][110X, while the last comment
+  line ([10X"% Values Z(3) are given"[110X) was added automatically by [10XWriteMTXE()[110X.[133X
   
   [4X[32X  Example  [32X[104X
     [4X[25Xgap>[125X [27Xlis[4];[127X[104X
-    [4X[28X[ "% Field: GF(3)", "% The 5-qubit code [[5,1,3]]_3",[128X[104X
+    [4X[28X[ "% The 5-qubit code [[5,1,3]]_3",[128X[104X
     [4X[28X  "% Generated from h(x)=1+x^3-x^5-x^6",[128X[104X
     [4X[28X  "% Example from the QDistRnd GAP package", "% Values Z(3) are given" ][128X[104X
   [4X[32X[104X
@@ -75,7 +76,7 @@
     [4X[28X% Generated from h(x)=1+x^3-x^5-x^6[128X[104X
     [4X[28X% Example from the QDistRnd GAP package[128X[104X
     [4X[28X% Values Z(3) are given[128X[104X
-    [4X[28X4 5 20[128X[104X
+    [4X[28X4 5 16[128X[104X
     [4X[28X1 1 1 0[128X[104X
     [4X[28X1 2 0 1[128X[104X
     [4X[28X1 3 0 2[128X[104X
@@ -126,7 +127,43 @@
   [4X[32X[104X
   
   
-  [1X2.3 [33X[0;0YRandomly generated cyclic codes[133X[101X
+  [1X2.3 [33X[0;0YExtension-field MTXE round-trips[133X[101X
+  
+  [33X[0;0YExtension-field  matrices  can  be  exported  and re-imported in the default
+  [10XVectorInt[110X  format or with an explicit [10X: format := "PowerInt"[110X option. Here we
+  construct  the  [10X[[5,1,3]]_8[110X  cyclic stabilizer code over [23X\mathop{\rm GF}(8)[123X,
+  round-trip  it  in  both formats, round-trip a [23X\mathop{\rm GF}(25)[123X matrix in
+  [10XVectorInt[110X,  and  verify non-Conway primitive polynomial header handling over
+  [23X\mathop{\rm GF}(2^5)[123X:[133X
+  
+  [4X[32X  Example  [32X[104X
+    [4X[25Xgap>[125X [27XF:=GF(8);; a:=PrimitiveRoot(F);;[127X[104X
+    [4X[25Xgap>[125X [27Xx:=Indeterminate(F,"x");;[127X[104X
+    [4X[25Xgap>[125X [27Xpoly:=x^6+a^4*x^5+a^4*x^3+One(F);;[127X[104X
+    [4X[25Xgap>[125X [27XG:=QDR_DoCirc(poly,5,10,F);;[127X[104X
+    [4X[25Xgap>[125X [27XfnVec:=Filename(DirectoryTemporary(),"n5_gf8_vec.mtx");;[127X[104X
+    [4X[25Xgap>[125X [27XfnPow:=Filename(DirectoryTemporary(),"n5_gf8_pow.mtx");;[127X[104X
+    [4X[25Xgap>[125X [27XWriteMTXE(fnVec,3,G,"[[5,1,3]]_8 in VectorInt" : field:=F);;[127X[104X
+    [4X[25Xgap>[125X [27XWriteMTXE(fnPow,3,G,"[[5,1,3]]_8 in PowerInt" : field:=F,format:="PowerInt");;[127X[104X
+    [4X[25Xgap>[125X [27XrVec:=ReadMTXE(fnVec);; rPow:=ReadMTXE(fnPow);;[127X[104X
+    [4X[25Xgap>[125X [27X[rVec[1]=F, rVec[3]=G, rPow[3]=G];[127X[104X
+    [4X[28X[ true, true, true ][128X[104X
+    [4X[25Xgap>[125X [27XDistRandStab(rVec[3],100,0,2 : field:=rVec[1]);[127X[104X
+    [4X[28X3[128X[104X
+    [4X[25Xgap>[125X [27XF25:=GF(25);; b:=PrimitiveRoot(F25);;[127X[104X
+    [4X[25Xgap>[125X [27XM25:=[[One(F25),b,b^2],[Zero(F25),b^5,-One(F25)]];;[127X[104X
+    [4X[25Xgap>[125X [27Xfn25:=Filename(DirectoryTemporary(),"gf25_vec.mtx");;[127X[104X
+    [4X[25Xgap>[125X [27XWriteMTXE(fn25,0,M25 : field:=F25);;[127X[104X
+    [4X[25Xgap>[125X [27XReadMTXE(fn25)[3]=M25;[127X[104X
+    [4X[28Xtrue[128X[104X
+    [4X[25Xgap>[125X [27Xhdr:=QDR_ProcessFieldHeader([127X[104X
+    [4X[25X>[125X [27X  ["%","Field:","GF(2^5)","PrimitiveP(x):","x^5+x^4+x^3+x^2+1"],fail);;[127X[104X
+    [4X[25Xgap>[125X [27X[hdr[1], Value(QDR_ParsePolyStr(GF(2),"x^5+x^4+x^3+x^2+1"),hdr[4])=Zero(hdr[1])];[127X[104X
+    [4X[28X[ GF(2^5), true ][128X[104X
+  [4X[32X[104X
+  
+  
+  [1X2.4 [33X[0;0YRandomly generated cyclic codes[133X[101X
   
   [33X[0;0YAs   a   final   and   hopefully   somewhat   useful   example,   the   file
   "examples/cyclic.g"   contains   a   piece  of  code  searching  for  random

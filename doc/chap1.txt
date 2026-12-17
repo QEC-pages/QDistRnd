@@ -10,11 +10,13 @@
   Versions for CSS and regular stabilizer codes are given, see Section [14X4.1[114X[133X
   
   [33X[0;0YIn  addition,  a  format  for storing matrices associated with [23Xq[123X-ary quantum
-  codes  is introduced and implemented, see Chapter [14X5[114X and Sec. [14X4.2[114X. The format
-  is  based  on  the  well  establised MaTrix market eXchange (MTX) Coordinate
-  format  developed  at  NIST, and is designed for full backward compatibility
-  with this format. Thus, the files are readable by any software package which
-  supports MTX.[133X
+  codes  is  introduced  and implemented, see Chapter [14X5[114X and Sec. [14X4.2[114X. Exported
+  files  use  the  well  established  MaTrix  market eXchange (MTX) Coordinate
+  format  developed  at NIST, and are designed for full backward compatibility
+  so  that  they  are readable by any software package which supports MTX. For
+  import,   [10XReadMTXE[110X   accepts   all  compatible  NIST  MatrixMarket  variants
+  ([10Xcoordinate[110X  and  [10Xarray[110X  formats;  [10Xinteger[110X, [10Xpattern[110X, and [10Xcomplex[110X fields; and
+  [10Xgeneral[110X, [10Xsymmetric[110X, [10Xskew-symmetric[110X, and [10Xhermitian[110X symmetries).[133X
   
   [33X[0;0YThe  routines in the package are derived from the code originally written by
   one  of  the  authors (LPP). A related Covering Set algorithm has a provable

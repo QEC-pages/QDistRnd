@@ -15,7 +15,7 @@
   rows of [23XQ[123X.[133X
   
   
-  [1X3.1-2 [33X[0;0YThe algorithm[133X[101X
+  [1X3.1-2 [33X[0;0YThe procedure[133X[101X
   
   [33X[0;0YWe  first  construct  a  generator  matrix  [23XG[123X whose rows form a basis of the
   [23XF[123X-linear  space  of all vectors orthogonal to the rows of [23XP[123X. At each step, a
@@ -123,7 +123,7 @@
   suggested by Gottesman [Got14].[133X
   
   
-  [1X3.2-2 [33X[0;0YThe algorithm[133X[101X
+  [1X3.2-2 [33X[0;0YAlgorithm details[133X[101X
   
   [33X[0;0YCase of [13Xclassical linear codes[113X[133X
   
@@ -163,7 +163,7 @@
   remaining positions are constructed with the help of linear algebra. In this
   case,  the  optimal  choice  [DKP17]  is to take [23Xs\approx n(1-\theta)[123X, where
   [23X\theta  [123X  is  the  erasure  threshold  of  the  family  of  the  codes under
-  consideration.  Since  [23X\theta\ge  R[123X (here [23XR=k/n[123X is the code rate), here more
+  consideration.  Since [23X\theta\le 1-R[123X (here [23XR=k/n[123X is the code rate), here more
   zeros must be selected, and the complexity would grow (assuming the distance
   [23Xd[123X remains the same, which is usually [13Xnot[113X the case for LDPC codes).[133X
   
@@ -195,17 +195,17 @@
   [13Xquantum[113X codewords which must be linearly independent from the rows of [23XQ[123X).[133X
   
   [33X[0;0YOn  the  other  hand,  for  every  permutation [23XS[123X in the algorithm [14X3.1-2[114X, the
-  matrix [23XG_S[123X contains exactly [23Xk=n-[123X[10Xrank[110X[23X(P)-[123X[10Xrank[110X[23X(Q)[123X rows orthogonal to rows of [23XP[123X
-  and  linearly  independent  from rows of [23XQ[123X (with columns properly permuted).
+  matrix  [23XG_S[123X contains at least [23Xk=n-[123X[10Xrank[110X[23X(P)-[123X[10Xrank[110X[23X(Q)[123X rows orthogonal to rows of
+  [23XP[123X  and linearly independent from rows of [23XQ[123X (with columns properly permuted).
   These  vectors  contain  at least [23Xs[123X zeros, where [23X[1-\theta_*(P,Q)] n\le s\le
-  n-[123X[10Xrank[110X[23X(Q)[123X, where [23X\theta_*(P,Q)[123X is the erasure threshold for [23XZ[123X-like codewords
-  in the quantum CSS code with [23XH_X=P[123X and [23XH_Z=Q[123X.[133X
+  n-[123X[10Xrank[110X[23X(P)-1[123X,  where  [23X\theta_*(P,Q)[123X  is  the  erasure  threshold  for  [23XZ[123X-like
+  codewords in the quantum CSS code with [23XH_X=P[123X and [23XH_Z=Q[123X.[133X
   
   [33X[0;0Y[13XWhat is it that we do not understand?[113X[133X
   
-  [33X[0;0YWhat  missing  is an understanding of the statistics of the ISs of interest,
-  namely,  the  ISs  that  overlap with a minimum-weight codeword in one (or a
-  few) positions.[133X
+  [33X[0;0YWhat  is  missing  is  an  understanding  of  the  statistics  of the ISs of
+  interest, namely, the ISs that overlap with a minimum-weight codeword in one
+  (or a few) positions.[133X
   
   [33X[0;0YSecond,  we  know  that  a  given  column  permutation [23XS[123X leads to the unique
   information  set,  and  that  every  information  set  can  be obtained by a
@@ -250,29 +250,31 @@
   been found.[113X[133X
   
   [33X[0;0YThe  hypothesis about all [23XP(c_i)[123X being equal to [23X\lambda_w[123X is testable, e.g.,
-  if   one   considers   the  distribution  of  the  ratios  [23Xx_i=n_i/N[123X,  where
-  [23XN=\sum_{i=1}^m  n_i[123X is the total number of codewords found. These quantities
-  sum   up   to   one   and   are   distributed   according   to   multinomial
+  if  one  considers the distribution of the ratios [23Xx_i=n_i/N_{\rm tot}[123X, where
+  [23XN_{\rm  tot}=\sum_{i=1}^m  n_i[123X is the total number of codewords found. These
+  quantities  sum  up  to  one  and  are  distributed according to multinomial
   distribution[Ste53].  Further,  under  our  assumption  of  all [23XP(c_i)[123X being
   equal,   we  also  expect  the  outcome  probabilities  in  the  multinomial
   distribution to be all equal, [23X\pi_i=1/m[123X, [23X1\le i\le m[123X.[133X
   
   [33X[0;0YThis  hypothesis  can  be tested using Pearson's [23X\chi^2[123X test. Namely, in the
-  limit where the total number of observations [23XN[123X diverges, the quantity[133X
+  limit  where  the  total  number  of  observations [23XN_{\rm tot}[123X diverges, the
+  quantity[133X
   
   
-  [24X[33X[0;6YX^2=\sum_{i=1}^m   \frac{(n_i-N   \pi_i)^2}{   N\pi_i}=   N^{-1}\sum_{i=1}^m
-  \frac{n_i^2}{\pi_i}-N         \stackrel{\pi_i=1/m}\to\frac{m}{N}\sum_{i=1}^m
-  n_i^2-N,[133X
+  [24X[33X[0;6YX^2=\sum_{i=1}^m  \frac{(n_i-N_{\rm tot} \pi_i)^2} {N_{\rm tot}\pi_i}=N_{\rm
+  tot}^{-1}\sum_{i=1}^m               \frac{n_i^2}{\pi_i}              -N_{\rm
+  tot}\stackrel{\pi_i=1/m}\to\frac{m}{N_{\rm  tot}}\sum_{i=1}^m  n_i^2 -N_{\rm
+  tot},[133X
   
   [124X
   
   [33X[0;0Yis  expected  to  be  distributed according to the [23X\chi^2_{m-1}[123X distribution
-  with [23Xm-1[123X parameters, see [CL54] [Cra99].[133X
+  with [23Xm-1[123X degrees of freedom, see [CL54] [Cra99].[133X
   
   [33X[0;0YIn  practice,  we can approximate with the [23X\chi^2_{m-1}[123X distribution as long
-  as  the  total  [23XN[123X  be  large compared to the number [23Xm[123X of the codewords found
-  (i.e.,  the  average  [23X\langle  n\rangle[123X  must  be  large,  which is the same
+  as  the total [23XN_{\rm tot}[123X be large compared to the number [23Xm[123X of the codewords
+  found  (i.e.,  the average [23X\langle n\rangle[123X must be large, which is the same
   condition as needed for confidence in the result.)[133X
   
   [33X[0;0YWith  [10Xdebug[4][110X  set  (binary value 8) in [10XDistRandCSS[110X and [10XDistRandStab[110X ([14X4.1[114X),
