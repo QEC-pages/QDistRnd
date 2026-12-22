@@ -68,7 +68,7 @@ The routines in the package are derived from the code originally written
 by one of the authors (LPP).  A related Covering Set algorithm has a
 provable performance for generic (non-LDPC) quantum codes based on
 random matrices <Cite Key="Dumer-Kovalev-Pryadko-IEEE-2017"/>.
-Implemented version is a variant of the random **information set**
+The implemented version is a variant of the random **information set**
 (IS) algorithm based on random column permutations and Gauss'
 elimination <Cite Key="Leon-1988"/> <Cite Key="Kruk-1989"/> <Cite
 Key="Coffey-Goodman-1990"/>.
@@ -202,7 +202,7 @@ with $q$ a non-trivial power of a prime).
 
 In the binary case (more generally, when $q$ is a prime), $F$-linear
 codes coincide with **additive** codes.  The **linear** codes [e.g.,
-over $\mathop{\rm GF}(4)$ in the binary case <Cite Key="Calderbank-1997"/>] is a
+over $\mathop{\rm GF}(4)$ in the binary case <Cite Key="Calderbank-1997"/>] are a
 different construction which assumes an additional symmetry.  A brief
 summary of $F$-linear quantum codes [where $F=\mathop{\rm GF}(q)$ with $q=p^m$,
 $m>1$ a non-trivial power of a prime] can be found in the introduction
@@ -354,7 +354,7 @@ The hypothesis about all $P(c_i)$ being equal to $\lambda_w$ is
 testable, e.g., if one considers the distribution of the ratios
 $x_i=n_i/N_{\rm tot}$, where $N_{\rm tot}=\sum_{i=1}^m n_i$ is the total
 number of codewords found.  These quantities sum up to one and are distributed
-according to multinomial distribution<Cite
+according to a multinomial distribution<Cite
 Key="Steel-1953"/>.  Further, under our assumption
 of all $P(c_i)$ being equal, we also expect the outcome probabilities
 in the multinomial distribution to be all equal, $\pi_i=1/m$, $1\le
@@ -388,7 +388,7 @@ likelihood of the null hypothesis that the codewords be equiprobable.
 
 
 The code supports reading matrices from an MTX file using `ReadMTXE`
-and writing new MTX file using `WriteMTXE` functions.
+and writing new MTX files using `WriteMTXE` functions.
 Below a description of the format is given.
 
 @Subsection Representation of field elements via integers
@@ -404,7 +404,7 @@ $q$ is a power of a prime, $q=p^m$.
 * When $q=p^m$ with $m &gt; 1$, $F$ is an extension field.  Non-zero
   elements of such a field can be represented as integer powers of a
   primitive element $\alpha$, a primitive root of unity in the field.
-  Primitive element is a root of a primitive polynomial $f(x)$, that
+  A primitive element is a root of a primitive polynomial $f(x)$, that
   is, an irreducible polynomial with coefficients in the corresponding
   prime field $\mathop{\rm GF}(p)$, with the property that the smallest integer $n$
   such that $f(x)$ divides $x^n-1$ is $n=p^m-1$.  Alternatively, field
@@ -677,7 +677,7 @@ When importing with `ReadMTXE`:
 In this section we give four sample MTXE files storing the stabilizer
 generator matrix of 5-qudit codes.
 
-First, matrix (with one redundant linearly-dependent row) stored with
+First, a matrix (with one redundant linearly-dependent row) stored with
 `type=integer` and `pair=1` (intercalated columns
 $[a_1,b_1,a_2,b_2,\ldots]$) is presented.  Notice that the number of
 columns is twice the actual length of the code. Even though the field
